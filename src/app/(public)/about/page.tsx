@@ -1,8 +1,12 @@
+import AboutView from "@/components/public/about/AboutView";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "About Us | Bechedaw.com",
+  description:
+    "Learn how Bechedaw.com makes buying and selling pre-owned goods simpler and more trustworthy with reviewed sellers and structured listings.",
+};
+
 export default function AboutPage() {
-  return (
-    <main>
-      <h1>About Bechedaw</h1>
-      <p>Placeholder route. UI will be implemented after the design and API contracts are approved.</p>
-    </main>
-  );
+  return <AboutView />;
 }

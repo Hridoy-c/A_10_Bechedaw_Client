@@ -1,8 +1,12 @@
+import ContactView from "@/components/public/contact/ContactView";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Contact | Bechedaw.com",
+  description:
+    "Contact Bechedaw.com support for questions about listings, seller verification, or marketplace orders.",
+};
+
 export default function ContactPage() {
-  return (
-    <main>
-      <h1>Contact</h1>
-      <p>Placeholder route. UI will be implemented after the design and API contracts are approved.</p>
-    </main>
-  );
+  return <ContactView />;
 }

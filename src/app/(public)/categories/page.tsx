@@ -1,8 +1,12 @@
+import CategoriesView from "@/components/public/categories/CategoriesView";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Categories | Bechedaw.com",
+  description:
+    "Browse pre-owned electronics, furniture, bikes, books, and everyday items by category on Bechedaw.com.",
+};
+
 export default function CategoriesPage() {
-  return (
-    <main>
-      <h1>Categories</h1>
-      <p>Placeholder route. UI will be implemented after the design and API contracts are approved.</p>
-    </main>
-  );
+  return <CategoriesView />;
 }
