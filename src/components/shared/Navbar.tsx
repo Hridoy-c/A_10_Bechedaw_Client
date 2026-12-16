@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Tag } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { MobileMenu, NavLinks,  NavUser, SearchBar,  UserMenu } from "./NavbarClient";
 
 function Logo() {
@@ -23,12 +24,24 @@ function Logo() {
 function AuthButtons({ className }: { className?: string }) {
   return (
     <div className={className}>
-      <Button  variant="outline">
-        <Link href="/login">Login</Link>
-      </Button>
-      <Button >
-        <Link href="/register">Register</Link>
-      </Button>
+      <Link
+        href="/login"
+        className={cn(
+          buttonVariants({ variant: "outline" }),
+          "h-9 border-ink-200 px-4 text-sm font-semibold text-ink-800 hover:border-primary-600 hover:bg-primary-50/50 hover:text-primary-800",
+        )}
+      >
+        Login
+      </Link>
+      <Link
+        href="/register"
+        className={cn(
+          buttonVariants({ variant: "default" }),
+          "h-9 bg-primary-700 px-4 text-sm font-semibold text-white hover:bg-primary-800",
+        )}
+      >
+        Register
+      </Link>
     </div>
   );
 }

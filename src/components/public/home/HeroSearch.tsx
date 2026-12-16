@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -20,7 +20,7 @@ export default function HeroSearch() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const params = new URLSearchParams();
     if (query.trim()) params.set("search", query.trim());
@@ -33,27 +33,30 @@ export default function HeroSearch() {
     <form
       role="search"
       onSubmit={handleSubmit}
-      className="flex w-full flex-col gap-2 rounded-2xl border border-ink-200 bg-white p-2 shadow-lg shadow-ink-900/5 sm:flex-row sm:items-center"
+      className="flex w-full flex-col gap-2 rounded-2xl border border-ink-200 bg-white p-2 shadow-sm sm:flex-row sm:items-center"
     >
       <div className="relative flex-1">
-        <Search className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-400" />
+        <Search
+          className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400"
+          aria-hidden="true"
+        />
         <Input
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="What are you looking for?"
+          placeholder="Search phones, furniture, bikes..."
           aria-label="Search listings"
-          className="h-12 rounded-xl border-0 bg-transparent pl-11 text-base shadow-none focus-visible:ring-0"
+          className="h-11 rounded-xl border-0 bg-transparent pl-10 text-base text-ink-900 shadow-none placeholder:text-ink-400 focus-visible:ring-0 sm:text-sm"
         />
       </div>
 
-      <div className="hidden h-8 w-px bg-ink-100 sm:block" aria-hidden="true" />
+      <div className="hidden h-7 w-px bg-ink-100 sm:block" aria-hidden="true" />
 
       <NativeSelect
         value={category}
         onChange={(e) => setCategory(e.target.value)}
         aria-label="Category"
-        className="w-full sm:w-44"
+        className="w-full sm:w-44 [&>select]:h-11 [&>select]:rounded-xl [&>select]:border-ink-200 sm:[&>select]:border-0 [&>select]:px-3 [&>select]:text-sm [&>select]:font-medium [&>select]:text-ink-700"
       >
         {CATEGORIES.map((c) => (
           <NativeSelectOption key={c.value} value={c.value}>
@@ -62,7 +65,7 @@ export default function HeroSearch() {
         ))}
       </NativeSelect>
 
-      <button type="submit" className="btn-primary h-12 rounded-xl px-6 text-base">
+      <button type="submit" className="btn-primary h-11 shrink-0 rounded-xl px-6 text-sm">
         Search
       </button>
     </form>
