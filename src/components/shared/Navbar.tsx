@@ -1,8 +1,41 @@
 import Link from "next/link";
+import { headers } from "next/headers";
 import { Tag } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
+import { auth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
-import { MobileMenu, NavLinks,  NavUser, SearchBar,  UserMenu } from "./NavbarClient";
+import {
+  MobileMenu,
+  NavLinks,
+  SearchBar,
+  UserMenu,
+  type NavUser,
+} from "./NavbarClient";
+
+const ROLES: NavUser["role"][] = ["admin", "user", "seller"];
+
+// Reads the Better Auth session on the server, so there is no logged-out
+// flash and no session request from the browser.
+async function getNavUser(): Promise<NavUser | null> {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session) return null;
+
+  const { name, email, image, role } = session.user as {
+    name?: string;
+    email?: string;
+    image?: string | null;
+    role?: string;
+  };
+
+  return {
+    name: name || "User",
+    email: email || undefined,
+    image: image ?? undefined,
+    role: ROLES.includes(role as NavUser["role"])
+      ? (role as NavUser["role"])
+      : "user",
+  };
+}
 
 function Logo() {
   return (
@@ -46,9 +79,9 @@ function AuthButtons({ className }: { className?: string }) {
   );
 }
 
-const user: NavUser | null = null;
+export default async function Navbar() {
+  const user = await getNavUser();
 
-export default function Navbar() {
   return (
     <header className="sticky top-0 z-50 border-b border-ink-100 bg-white/90 backdrop-blur">
       <div className="mx-auto flex h-16 w-full max-w-[85vw] items-center justify-between gap-4">
