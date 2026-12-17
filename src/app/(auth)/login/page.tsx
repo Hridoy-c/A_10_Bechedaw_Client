@@ -1,6 +1,7 @@
+import type { Metadata } from "next";
 import AuthShell from "@/components/auth/AuthShell";
 import LoginForm from "@/components/auth/login/LoginForm";
-import type { Metadata } from "next";
+import { getSocialProviderAvailability } from "@/lib/social-auth";
 
 export const metadata: Metadata = {
   title: "Sign in | Bechedaw.com",
@@ -8,6 +9,8 @@ export const metadata: Metadata = {
 };
 
 export default function LoginPage() {
+  const providers = getSocialProviderAvailability();
+
   return (
     <AuthShell
       mode="login"
@@ -16,7 +19,7 @@ export default function LoginPage() {
       asideTitle="Buy and sell with confidence in your community."
       asideDescription="Pick up right where you left off — review active listings, check order updates, and keep your seller profile current."
     >
-      <LoginForm />
+      <LoginForm providers={providers} />
     </AuthShell>
   );
 }

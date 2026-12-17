@@ -1,6 +1,7 @@
+import type { Metadata } from "next";
 import AuthShell from "@/components/auth/AuthShell";
 import RegisterForm from "@/components/auth/register/RegisterForm";
-import type { Metadata } from "next";
+import { getSocialProviderAvailability } from "@/lib/social-auth";
 
 export const metadata: Metadata = {
   title: "Create account | Bechedaw.com",
@@ -8,6 +9,8 @@ export const metadata: Metadata = {
 };
 
 export default function RegisterPage() {
+  const providers = getSocialProviderAvailability();
+
   return (
     <AuthShell
       mode="register"
@@ -17,7 +20,7 @@ export default function RegisterPage() {
       asideDescription="Choose a buyer or seller account to browse verified local listings, place orders, or manage your storefront."
       maxWidthClass="max-w-[500px]"
     >
-      <RegisterForm />
+      <RegisterForm providers={providers} />
     </AuthShell>
   );
 }

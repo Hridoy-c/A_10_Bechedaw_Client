@@ -1,8 +1,13 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { CheckCircle2 } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { AlertCircle } from "lucide-react";
+import { authClient } from "@/lib/auth-client";
+import type { SocialProviderAvailability } from "@/lib/social-auth";
 import Field from "../Field";
+import SocialButtons from "../SocialButtons";
 
 type LoginValues = {
   email: string;
@@ -31,7 +36,13 @@ function validateLogin(values: LoginValues): LoginErrors {
   return errors;
 }
 
-export default function LoginForm() {
+export default function LoginForm({
+  providers,
+  callbackURL = "/",
+}: {
+  providers: SocialProviderAvailability;
+  callbackURL?: string;
+}) {
   const [values, setValues] = useState<LoginValues>({
     email: "",
     password: "",
@@ -39,7 +50,9 @@ export default function LoginForm() {
   });
   const [touched, setTouched] = useState<{ email?: boolean; password?: boolean }>({});
   const [submitted, setSubmitted] = useState(false);
-  const [previewDone, setPreviewDone] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const router = useRouter();
 
   const errors = validateLogin(values);
 
@@ -47,85 +60,111 @@ export default function LoginForm() {
     setTouched((prev) => ({ ...prev, [field]: true }));
   };
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setSubmitted(true);
     setTouched({ email: true, password: true });
 
-    if (Object.keys(errors).length > 0) {
-      setPreviewDone(false);
-      return;
-    }
+    if (Object.keys(errors).length > 0) return;
 
-    setPreviewDone(true);
+    setFormError(null);
+    setPending(true);
+
+    try {
+      const { error } = await authClient.signIn.email({
+        email: values.email.trim(),
+        password: values.password,
+        rememberMe: values.remember,
+      });
+
+      if (error) {
+        setFormError(error.message ?? "Invalid email or password.");
+        setPending(false);
+        return;
+      }
+
+      router.push(callbackURL);
+      router.refresh();
+    } catch {
+      setFormError("Could not reach the server. Please try again.");
+      setPending(false);
+    }
   };
 
   return (
-    <form noValidate onSubmit={handleSubmit} className="mt-7 space-y-5">
-      {previewDone && (
-        <div
-          role="status"
-          className="flex items-start gap-2.5 rounded-xl border border-primary-200 bg-primary-50 px-3.5 py-3 text-sm text-primary-900"
-        >
-          <CheckCircle2
-            className="mt-0.5 h-4 w-4 shrink-0 text-primary-700"
-            aria-hidden="true"
-          />
-          <p>
-            Form validation passed for <span className="font-semibold">{values.email.trim()}</span>.
-            UI preview only — authentication backend is not connected yet.
-          </p>
+    <>
+      <form noValidate onSubmit={handleSubmit} className="mt-7 space-y-5">
+        {formError && (
+          <div
+            role="alert"
+            className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-sm text-red-800"
+          >
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <p>{formError}</p>
+          </div>
+        )}
+
+        <Field
+          label="Email"
+          name="email"
+          type="email"
+          autoComplete="email"
+          placeholder="you@example.com"
+          value={values.email}
+          onChange={(e) => {
+            setFormError(null);
+            setValues((prev) => ({ ...prev, email: e.target.value }));
+          }}
+          onBlur={() => handleBlur("email")}
+          error={submitted || touched.email ? errors.email : undefined}
+        />
+
+        <Field
+          label="Password"
+          name="password"
+          type="password"
+          autoComplete="current-password"
+          placeholder="Enter your password"
+          value={values.password}
+          onChange={(e) => {
+            setFormError(null);
+            setValues((prev) => ({ ...prev, password: e.target.value }));
+          }}
+          onBlur={() => handleBlur("password")}
+          error={submitted || touched.password ? errors.password : undefined}
+        />
+
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-0.5">
+          <label className="inline-flex min-h-6 cursor-pointer items-center gap-2.5 text-sm text-ink-700 select-none">
+            <input
+              type="checkbox"
+              name="remember"
+              checked={values.remember}
+              onChange={(e) =>
+                setValues((prev) => ({ ...prev, remember: e.target.checked }))
+              }
+              className="h-4 w-4 rounded border-ink-300 accent-primary-700"
+            />
+            <span>Keep me signed in</span>
+          </label>
+          <Link
+            href="/forgot-password"
+            className="rounded text-sm font-semibold text-primary-700 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700"
+          >
+            Forgot password?
+          </Link>
         </div>
-      )}
 
-      <Field
-        label="Email"
-        name="email"
-        type="email"
-        autoComplete="email"
-        placeholder="you@example.com"
-        value={values.email}
-        onChange={(e) => {
-          setPreviewDone(false);
-          setValues((prev) => ({ ...prev, email: e.target.value }));
-        }}
-        onBlur={() => handleBlur("email")}
-        error={submitted || touched.email ? errors.email : undefined}
-      />
+        <button
+          type="submit"
+          disabled={pending}
+          className="btn-primary h-11 w-full rounded-xl text-base disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {pending ? "Signing in…" : "Sign in"}
+        </button>
+      </form>
 
-      <Field
-        label="Password"
-        name="password"
-        type="password"
-        autoComplete="current-password"
-        placeholder="Enter your password"
-        value={values.password}
-        onChange={(e) => {
-          setPreviewDone(false);
-          setValues((prev) => ({ ...prev, password: e.target.value }));
-        }}
-        onBlur={() => handleBlur("password")}
-        error={submitted || touched.password ? errors.password : undefined}
-      />
-
-      <div className="flex items-center justify-between pt-0.5">
-        <label className="inline-flex min-h-6 cursor-pointer items-center gap-2.5 text-sm text-ink-700 select-none">
-          <input
-            type="checkbox"
-            name="remember"
-            checked={values.remember}
-            onChange={(e) =>
-              setValues((prev) => ({ ...prev, remember: e.target.checked }))
-            }
-            className="h-4 w-4 rounded border-ink-300 accent-primary-700"
-          />
-          <span>Keep me signed in</span>
-        </label>
-      </div>
-
-      <button type="submit" className="btn-primary h-11 w-full rounded-xl text-base">
-        Sign in
-      </button>
-    </form>
+      <SocialButtons providers={providers} callbackURL={callbackURL} />
+    </>
   );
 }

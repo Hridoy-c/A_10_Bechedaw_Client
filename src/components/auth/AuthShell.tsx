@@ -40,7 +40,7 @@ export default function AuthShell({
   const isLogin = mode === "login";
 
   return (
-    <div className="grid min-h-dvh bg-ink-50 lg:grid-cols-12">
+    <div className="grid h-dvh max-h-[100vh] overflow-y-auto bg-ink-50 lg:grid-cols-12">
       {/* Main form column */}
       <main className="flex flex-col bg-white px-5 py-6 sm:px-10 lg:col-span-7 lg:px-14 lg:py-8">
         <header className="flex items-center justify-between gap-4">
