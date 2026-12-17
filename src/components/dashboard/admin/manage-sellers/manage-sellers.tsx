@@ -33,7 +33,8 @@ const successMessage = (action: SellerAction, name: string) =>
     reject: `${name}'s application has been rejected.`,
     suspend: `${name} has been suspended.`,
     ban: `${name} has been banned.`,
-    reactivate: `${name} has been restored.`,
+    reactivate: `${name} has been reactivated.`,
+    unban: `${name} has been unbanned.`,
   })[action]
 
 export default function ManageSellers() {
@@ -146,7 +147,7 @@ export default function ManageSellers() {
     onViewSales: (s) => router.push(`/dashboard/admin/orders?sellerId=${s.id}`),
     onSuspend: (s) => askConfirm(s, 'suspend'),
     onBan: (s) => askConfirm(s, 'ban'),
-    onReactivate: (s) => askConfirm(s, 'reactivate'),
+    onReactivate: (s) => askConfirm(s, s.status === 'banned' ? 'unban' : 'reactivate'),
   }
 
   /* -------------------------------- render ------------------------------- */

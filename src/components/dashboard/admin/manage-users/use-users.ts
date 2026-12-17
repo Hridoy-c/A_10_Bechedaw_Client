@@ -1,10 +1,10 @@
 'use client'
 import { useCallback, useEffect, useState } from 'react'
 
-// change to your real file and function name
+import { banUser as banUserAction, promoteUser, unbanUser as unbanUserAction } from '@/lib/actions/users'
+import { getAllUsers } from '@/lib/api/users'
 
 import type { AdminUser, SellerStatus, UserRole } from './types'
-import { getAllUsers } from '@/lib/api/users'
 
 /* -------------------------------------------------------------------------- */
 /*  Mapping: adjust the field names here once to match your API response.     */
@@ -67,9 +67,7 @@ export function useUsers() {
       const raw = await getAllUsers()
       setUsers(extractList(raw).map(mapUser))
     } catch (e) {
-      console.error('useUsers failed:', e)
       setError(e instanceof Error ? e.message : 'Could not load users.')
-    
     } finally {
       setLoading(false)
     }
@@ -87,17 +85,17 @@ export function useUsers() {
      Throw an Error on failure; the page shows it as an error toast.        */
 
   const banUser = async (id: string) => {
-    // TODO: await banUserApi(id)
+    await banUserAction(id)
     patchUser(id, { banned: true })
   }
 
   const unbanUser = async (id: string) => {
-    // TODO: await unbanUserApi(id)
+    await unbanUserAction(id)
     patchUser(id, { banned: false })
   }
 
   const promoteToSeller = async (id: string) => {
-    // TODO: await promoteToSellerApi(id)
+    await promoteUser(id)
     // Admin promotion is treated as approved; seller reviews stay on Manage Sellers.
     patchUser(id, { role: 'seller', sellerStatus: 'approved' })
   }

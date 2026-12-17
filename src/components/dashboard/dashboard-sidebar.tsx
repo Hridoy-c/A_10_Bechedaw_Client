@@ -1,9 +1,10 @@
-'use client'
+"use client";
 
-import Link from 'next/link'
-import { usePathname, useRouter } from 'next/navigation'
-import { useState } from 'react'
-import type { LucideIcon } from 'lucide-react'
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
+import type { LucideIcon } from "lucide-react";
+import { clearAuthToken } from "@/lib/api/client";
 import {
   ArrowLeftRightIcon,
   BadgeCheckIcon,
@@ -22,11 +23,11 @@ import {
   TagsIcon,
   UserCogIcon,
   UsersIcon,
-} from 'lucide-react'
+} from "lucide-react";
 
-import { authClient } from '@/lib/auth-client'
-import { toDashboardRole } from '@/lib/dashboard-role'
-import { cn } from '@/lib/utils'
+import { authClient } from "@/lib/auth-client";
+import { toDashboardRole } from "@/lib/dashboard-role";
+import { cn } from "@/lib/utils";
 import {
   Sidebar,
   SidebarContent,
@@ -40,90 +41,159 @@ import {
   SidebarMenuItem,
   SidebarRail,
   useSidebar,
-} from '@/components/ui/sidebar'
+} from "@/components/ui/sidebar";
 
-export type Role = 'buyer' | 'seller' | 'admin'
+export type Role = "buyer" | "seller" | "admin";
 
 export type MenuItem = {
-  label: string
-  href: string
-  icon: LucideIcon
-  exact?: boolean
-}
+  label: string;
+  href: string;
+  icon: LucideIcon;
+  exact?: boolean;
+};
 
 export const menuItemsByRole: Record<Role, MenuItem[]> = {
   buyer: [
-    { label: 'Overview', href: '/dashboard/buyer', icon: LayoutDashboardIcon, exact: true },
-    { label: 'My Orders', href: '/dashboard/buyer/orders', icon: ShoppingBagIcon },
-    { label: 'My Reviews', href: '/dashboard/buyer/reviews', icon: StarIcon },
-    { label: 'Become a Seller', href: '/dashboard/buyer/become-seller', icon: StoreIcon },
-    { label: 'Profile Settings', href: '/dashboard/buyer/settings', icon: UserCogIcon },
+    {
+      label: "Overview",
+      href: "/dashboard/buyer",
+      icon: LayoutDashboardIcon,
+      exact: true,
+    },
+    {
+      label: "My Orders",
+      href: "/dashboard/buyer/orders",
+      icon: ShoppingBagIcon,
+    },
+    { label: "My Reviews", href: "/dashboard/buyer/reviews", icon: StarIcon },
+    {
+      label: "Become a Seller",
+      href: "/dashboard/buyer/become-seller",
+      icon: StoreIcon,
+    },
+    {
+      label: "Profile Settings",
+      href: "/dashboard/buyer/settings",
+      icon: UserCogIcon,
+    },
   ],
   seller: [
-    { label: 'Overview', href: '/dashboard/seller', icon: LayoutDashboardIcon, exact: true },
-    { label: 'My Listings', href: '/dashboard/seller/listings', icon: PackageIcon, exact: true },
-    { label: 'Create Listing', href: '/dashboard/seller/listings/create', icon: PlusCircleIcon },
-    { label: 'My Sales', href: '/dashboard/seller/sales', icon: ReceiptIcon },
-    { label: 'My Purchases', href: '/dashboard/seller/purchases', icon: ShoppingCartIcon },
-    { label: 'Profile Settings', href: '/dashboard/seller/settings', icon: UserCogIcon },
+    {
+      label: "Overview",
+      href: "/dashboard/seller",
+      icon: LayoutDashboardIcon,
+      exact: true,
+    },
+    {
+      label: "My Listings",
+      href: "/dashboard/seller/listings",
+      icon: PackageIcon,
+      exact: true,
+    },
+    {
+      label: "Create Listing",
+      href: "/dashboard/seller/listings/create",
+      icon: PlusCircleIcon,
+    },
+    { label: "My Sales", href: "/dashboard/seller/sales", icon: ReceiptIcon },
+    {
+      label: "My Purchases",
+      href: "/dashboard/seller/purchases",
+      icon: ShoppingCartIcon,
+    },
+    {
+      label: "Profile Settings",
+      href: "/dashboard/seller/settings",
+      icon: UserCogIcon,
+    },
   ],
   admin: [
-    { label: 'Overview', href: '/dashboard/admin', icon: LayoutDashboardIcon, exact: true },
-    { label: 'Manage Users', href: '/dashboard/admin/users', icon: UsersIcon },
-    { label: 'Manage Sellers', href: '/dashboard/admin/sellers', icon: BadgeCheckIcon },
-    { label: 'Manage Listings', href: '/dashboard/admin/listings', icon: ListChecksIcon },
-    { label: 'Manage Categories', href: '/dashboard/admin/categories', icon: TagsIcon },
-    { label: 'Manage Orders', href: '/dashboard/admin/orders', icon: ClipboardListIcon },
-    { label: 'Manage Transactions', href: '/dashboard/admin/transactions', icon: ArrowLeftRightIcon },
-    { label: 'Manage Reviews', href: '/dashboard/admin/reviews', icon: StarIcon },
+    {
+      label: "Overview",
+      href: "/dashboard/admin",
+      icon: LayoutDashboardIcon,
+      exact: true,
+    },
+    { label: "Manage Users", href: "/dashboard/admin/users", icon: UsersIcon },
+    {
+      label: "Manage Sellers",
+      href: "/dashboard/admin/sellers",
+      icon: BadgeCheckIcon,
+    },
+    {
+      label: "Manage Listings",
+      href: "/dashboard/admin/listings",
+      icon: ListChecksIcon,
+    },
+    {
+      label: "Manage Categories",
+      href: "/dashboard/admin/categories",
+      icon: TagsIcon,
+    },
+    {
+      label: "Manage Orders",
+      href: "/dashboard/admin/orders",
+      icon: ClipboardListIcon,
+    },
+    {
+      label: "Manage Transactions",
+      href: "/dashboard/admin/transactions",
+      icon: ArrowLeftRightIcon,
+    },
+    {
+      label: "Manage Reviews",
+      href: "/dashboard/admin/reviews",
+      icon: StarIcon,
+    },
   ],
-}
+};
 
 const roleLabel: Record<Role, string> = {
-  buyer: 'Buyer workspace',
-  seller: 'Seller workspace',
-  admin: 'Admin workspace',
-}
+  buyer: "Buyer workspace",
+  seller: "Seller workspace",
+  admin: "Admin workspace",
+};
 
 const itemClass =
-  'relative h-10 rounded-xl px-3 text-sm font-medium text-ink-600 transition-colors hover:bg-primary-50 hover:text-primary-800'
+  "relative h-10 rounded-xl px-3 text-sm font-medium text-ink-600 transition-colors hover:bg-primary-50 hover:text-primary-800";
 
 const activeItemClass =
-  'bg-primary-700 text-white shadow-sm hover:bg-primary-700 hover:text-white after:absolute after:right-2.5 after:top-1/2 after:h-1.5 after:w-1.5 after:-translate-y-1/2 after:rounded-full after:bg-secondary-400 group-data-[collapsible=icon]:after:hidden'
+  "bg-primary-700 text-white shadow-sm hover:bg-primary-700 hover:text-white after:absolute after:right-2.5 after:top-1/2 after:h-1.5 after:w-1.5 after:-translate-y-1/2 after:rounded-full after:bg-secondary-400 group-data-[collapsible=icon]:after:hidden";
 
 const DashboardSidebar = () => {
-  const pathname = usePathname()
-  const router = useRouter()
-  const { setOpenMobile } = useSidebar()
-  const [loggingOut, setLoggingOut] = useState(false)
-  const [logoutError, setLogoutError] = useState<string | null>(null)
+  const pathname = usePathname();
+  const router = useRouter();
+  const { setOpenMobile } = useSidebar();
+  const [loggingOut, setLoggingOut] = useState(false);
+  const [logoutError, setLogoutError] = useState<string | null>(null);
 
-  const { data: session } = authClient.useSession()
-  const user = session?.user
-  const initial = user?.name?.trim().charAt(0).toUpperCase() || '?'
+  const { data: session } = authClient.useSession();
+  const user = session?.user;
+  const initial = user?.name?.trim().charAt(0).toUpperCase() || "?";
 
-  const role = toDashboardRole(user?.role)
-  const items = menuItemsByRole[role]
+  const role = toDashboardRole(user?.role);
+  const items = menuItemsByRole[role];
 
   const isActive = (item: MenuItem) =>
     item.exact
       ? pathname === item.href
-      : pathname === item.href || pathname.startsWith(`${item.href}/`)
+      : pathname === item.href || pathname.startsWith(`${item.href}/`);
 
   const handleLogout = async () => {
-    setLoggingOut(true)
-    setLogoutError(null)
-    const { error } = await authClient.signOut()
-    setLoggingOut(false)
+    setLoggingOut(true);
+    setLogoutError(null);
+    const { error } = await authClient.signOut();
+    setLoggingOut(false);
 
     if (error) {
-      setLogoutError(error.message ?? 'Logout failed. Please try again.')
-      return
+      setLogoutError(error.message ?? "Logout failed. Please try again.");
+      return;
     }
 
-    router.push('/')
-    router.refresh()
-  }
+    clearAuthToken(); // <-- add this
+    router.push("/");
+    router.refresh();
+  };
 
   return (
     <Sidebar collapsible="icon" className="border-ink-100 bg-white">
@@ -156,7 +226,10 @@ const DashboardSidebar = () => {
             <TagIcon className="h-5 w-5" aria-hidden="true" />
           </Link>
 
-          <div className="mt-4 h-px bg-ink-100 group-data-[collapsible=icon]:hidden" aria-hidden />
+          <div
+            className="mt-4 h-px bg-ink-100 group-data-[collapsible=icon]:hidden"
+            aria-hidden
+          />
         </SidebarHeader>
 
         {/* Navigation */}
@@ -168,7 +241,7 @@ const DashboardSidebar = () => {
             <SidebarGroupContent>
               <SidebarMenu className="gap-1">
                 {items.map((item) => {
-                  const active = isActive(item)
+                  const active = isActive(item);
 
                   return (
                     <SidebarMenuItem key={item.href}>
@@ -177,17 +250,19 @@ const DashboardSidebar = () => {
                           <Link
                             href={item.href}
                             onClick={() => setOpenMobile(false)}
-                            aria-current={active ? 'page' : undefined}
+                            aria-current={active ? "page" : undefined}
                           />
                         }
                         tooltip={item.label}
                         className={cn(itemClass, active && activeItemClass)}
                       >
                         <item.icon />
-                        <span className="group-data-[collapsible=icon]:hidden">{item.label}</span>
+                        <span className="group-data-[collapsible=icon]:hidden">
+                          {item.label}
+                        </span>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
-                  )
+                  );
                 })}
               </SidebarMenu>
             </SidebarGroupContent>
@@ -201,9 +276,11 @@ const DashboardSidebar = () => {
               {initial}
             </span>
             <div className="min-w-0 flex-1 group-data-[collapsible=icon]:hidden">
-              <p className="truncate text-sm font-semibold text-ink-900">{user?.name ?? 'Guest'}</p>
+              <p className="truncate text-sm font-semibold text-ink-900">
+                {user?.name ?? "Guest"}
+              </p>
               <span className="mt-1 inline-flex rounded-full bg-primary-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary-800">
-                {user ? role : 'Not signed in'}
+                {user ? role : "Not signed in"}
               </span>
             </div>
           </div>
@@ -224,7 +301,7 @@ const DashboardSidebar = () => {
               >
                 <LogOutIcon />
                 <span className="group-data-[collapsible=icon]:hidden">
-                  {loggingOut ? 'Logging out...' : 'Logout'}
+                  {loggingOut ? "Logging out..." : "Logout"}
                 </span>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -234,7 +311,7 @@ const DashboardSidebar = () => {
 
       <SidebarRail />
     </Sidebar>
-  )
-}
+  );
+};
 
-export default DashboardSidebar
+export default DashboardSidebar;

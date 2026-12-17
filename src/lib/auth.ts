@@ -1,4 +1,5 @@
 import { betterAuth } from "better-auth";
+import { jwt } from "better-auth/plugins";
 import { MongoClient } from "mongodb";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 
@@ -16,6 +17,7 @@ const githubEnabled =
   !!process.env.GITHUB_CLIENT_ID && !!process.env.GITHUB_CLIENT_SECRET;
 
 export const auth = betterAuth({
+  baseURL: process.env.BETTER_AUTH_URL, // also becomes the JWT issuer/audience
   emailAndPassword: { enabled: true },
   socialProviders: {
     ...(googleEnabled && {
@@ -68,5 +70,16 @@ export const auth = betterAuth({
       trustedProviders: ["google", "github"],
     },
   },
+  plugins: [
+    jwt({
+      jwt: {
+        expirationTime: "15m",
+        definePayload: ({ user }) => ({
+          id: user.id,
+          role: (user as { role?: string }).role,
+        }),
+      },
+    }),
+  ],
   database: mongodbAdapter(db, { client }),
 });

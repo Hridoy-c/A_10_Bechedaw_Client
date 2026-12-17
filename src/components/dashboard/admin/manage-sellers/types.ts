@@ -1,7 +1,7 @@
 export type SellerStatus = 'pending' | 'approved' | 'rejected'
 // What the admin sees: suspended / banned override the application status.
 export type SellerDisplayStatus = SellerStatus | 'suspended' | 'banned'
-export type SellerAction = 'approve' | 'reject' | 'suspend' | 'ban' | 'reactivate'
+export type SellerAction = 'approve' | 'reject' | 'suspend' | 'reactivate' | 'ban' | 'unban'
 
 /* ----------------------------- API response shapes ----------------------------- */
 
@@ -41,7 +41,6 @@ export interface SellerSale {
 }
 
 export interface SellerDetailsDto {
-  seller: SellerDto
   listingsCount: number
   listings: SellerListing[]
   salesCount: number

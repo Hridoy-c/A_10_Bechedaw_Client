@@ -37,6 +37,7 @@ import {
 import { authClient } from "@/lib/auth-client";
 import { toDashboardRole } from "@/lib/dashboard-role";
 import { cn } from "@/lib/utils";
+import { clearAuthToken } from "@/lib/api/client";
 
 export type NavUser = {
   name: string;
@@ -97,16 +98,17 @@ function useLogout() {
   const [pending, setPending] = useState(false);
 
   const logout = async () => {
-    if (pending) return;
-    setPending(true);
-    try {
-      await authClient.signOut();
-      router.push("/");
-      router.refresh(); // re-render the server Navbar without the session
-    } finally {
-      setPending(false);
-    }
-  };
+  if (pending) return;
+  setPending(true);
+  try {
+    await authClient.signOut();
+    clearAuthToken();
+    router.push("/");
+    router.refresh();
+  } finally {
+    setPending(false);
+  }
+};
 
   return { logout, pending };
 }

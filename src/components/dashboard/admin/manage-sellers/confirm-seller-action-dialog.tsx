@@ -54,10 +54,17 @@ const COPY: Record<SellerAction, Copy> = {
     destructive: true,
   },
   reactivate: {
-    title: 'Restore this seller?',
-    description: (name) => `${name} will regain access and can sell on Bechedaw again.`,
-    confirm: 'Restore Seller',
-    busy: 'Restoring...',
+    title: 'Reactivate this seller?',
+    description: (name) => `${name} will be able to list and sell items on Bechedaw again.`,
+    confirm: 'Reactivate Seller',
+    busy: 'Reactivating...',
+    destructive: false,
+  },
+  unban: {
+    title: 'Unban this seller?',
+    description: (name) => `${name} will regain access to their account and can sell on Bechedaw again.`,
+    confirm: 'Unban Seller',
+    busy: 'Unbanning...',
     destructive: false,
   },
 }

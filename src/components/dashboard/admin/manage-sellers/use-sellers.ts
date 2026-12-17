@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useState } from 'react'
 
-import { getAllSellers, getSellerDetails, performSellerAction } from '@/lib/api/sellers'
+import { performSellerAction } from '@/lib/actions/sellers'
+import { getAllSellers, getSellerDetails } from '@/lib/api/sellers'
 
 import type { Seller, SellerAction, SellerDetails, SellerDisplayStatus, SellerDto } from './types'
 
@@ -48,11 +49,10 @@ export function useSellers() {
     setError(null)
     try {
       const res = await getAllSellers()
-      setSellers((res.sellers ?? []).map(mapSeller))
-       } catch (e) {
-      console.error('useSellers failed:', e)
+      setSellers((res.data ?? []).map(mapSeller))
+    } catch (e) {
       setError(errorMessage(e, 'Could not load sellers.'))
-    }finally {
+    } finally {
       setLoading(false)
     }
   }, [])

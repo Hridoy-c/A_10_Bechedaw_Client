@@ -1,44 +1,36 @@
+// GET requests only. Changes (approve / reject / suspend ...) live in lib/actions/sellers.ts.
 import type {
-  SellerAction,
   SellerDetailsDto,
   SellerDto,
+  SellerListing,
+  SellerSale,
 } from '@/components/dashboard/admin/manage-sellers/types'
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000'
+import { request } from './client'
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${API_URL}/v1${path}`, {
-    cache: 'no-store',
-    ...init,
-    headers: {
-      Accept: 'application/json',
-      ...(init?.body ? { 'Content-Type': 'application/json' } : {}),
-      ...init?.headers,
-    },
-  })
-
-  if (!res.ok) {
-    let message = 'Something went wrong. Please try again.'
-    try {
-      const body = await res.json()
-      if (body?.error) message = body.error
-    } catch {
-      /* response wasn't JSON */
-    }
-    throw new Error(message)
-  }
-
-  return res.json() as Promise<T>
+interface Page<T> {
+  data: T[]
+  page: number
+  limit: number
+  total: number
+  totalPages: number
 }
 
-export const getAllSellers = () => request<{ count: number; sellers: SellerDto[] }>('/seller')
+export const getAllSellers = () => request<Page<SellerDto>>('/sellers?limit=500')
 
-export const getSellerDetails = (id: string) =>
-  request<SellerDetailsDto>(`/seller/${encodeURIComponent(id)}`)
+/** A seller's listings and sales, for the details dialog. */
+export async function getSellerDetails(id: string): Promise<SellerDetailsDto> {
+  const key = encodeURIComponent(id)
+  const [listings, sales] = await Promise.all([
+    request<Page<SellerListing>>(`/sellers/${key}/listings?limit=50`),
+    request<Page<SellerSale> & { revenue: number }>(`/sellers/${key}/sales?limit=50`),
+  ])
 
-/** approve | reject | suspend | ban | reactivate. `reason` is only used by reject. */
-export const performSellerAction = (id: string, action: SellerAction, reason?: string) =>
-  request<{ seller: SellerDto }>(`/seller/${encodeURIComponent(id)}/${action}`, {
-    method: 'PATCH',
-    body: JSON.stringify(action === 'reject' && reason?.trim() ? { reason: reason.trim() } : {}),
-  })
+  return {
+    listingsCount: listings.total,
+    listings: listings.data,
+    salesCount: sales.total,
+    revenue: sales.revenue,
+    sales: sales.data,
+  }
+}
