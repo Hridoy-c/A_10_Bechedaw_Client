@@ -47,7 +47,7 @@ export type NavUser = {
 
 const NAV_LINKS = [
   { href: "/", label: "Home" },
-  { href: "/listings", label: "Browse Listings" },
+  { href: "/browse-listings", label: "Browse Listings" },
   { href: "/categories", label: "Categories" },
   { href: "/about", label: "About Us" },
   { href: "/contact", label: "Contact" },

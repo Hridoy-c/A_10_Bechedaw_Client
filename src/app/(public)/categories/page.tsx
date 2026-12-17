@@ -1,12 +1,18 @@
-import CategoriesView from "@/components/public/categories/CategoriesView";
-import type { Metadata } from "next";
+import CategoryGrid from '@/components/public/categories/CategoryGrid'
+import Hero from '@/components/public/categories/Hero'
+import { getCategories } from '@/lib/categories'
 
-export const metadata: Metadata = {
-  title: "Categories | Bechedaw.com",
-  description:
-    "Browse pre-owned electronics, furniture, bikes, books, and everyday items by category on Bechedaw.com.",
-};
+export const metadata = { title: 'Categories | Bechedaw.com' }
 
-export default function CategoriesPage() {
-  return <CategoriesView />;
+export default async function CategoriesPage() {
+  const categories = await getCategories()
+
+  return (
+    <main className="min-h-screen bg-[#F4F7F9]">
+      <Hero title="Explore Categories" subtitle="Find amazing pre-owned products across different categories." />
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        <CategoryGrid categories={categories} />
+      </div>
+    </main>
+  )
 }
