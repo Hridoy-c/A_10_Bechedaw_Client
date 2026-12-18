@@ -4,19 +4,27 @@ import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react'
 
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Badge } from '@/components/ui/badge'
 
 import {
-  activateCategory,
-  createCategory,
-  deactivateCategory,
-  deleteCategory,
-  getAllCategories,
-  updateCategory,
-  type Category,
-} from '@/lib/api/categories'
+  createAdminCategory,
+  deleteAdminCategory,
+  getAdminCategories,
+  toggleAdminCategory,
+  updateAdminCategory,
+  type AdminCategory,
+} from '@/lib/api/admin-marketplace'
 
 const emptyForm = {
   name: '',
@@ -24,23 +32,26 @@ const emptyForm = {
   image: '',
 }
 
+const errorMessage = (error: unknown, fallback: string) =>
+  error instanceof Error ? error.message : fallback
+
 export default function ManageCategories() {
-  const [categories, setCategories] = useState<Category[]>([])
+  const [categories, setCategories] = useState<AdminCategory[]>([])
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [form, setForm] = useState(emptyForm)
 
+  const [pendingDelete, setPendingDelete] = useState<AdminCategory | null>(null)
+  const [deleting, setDeleting] = useState(false)
+
   const loadCategories = async () => {
     try {
       setLoading(true)
-
-      const result = await getAllCategories()
+      const result = await getAdminCategories({ limit: 100 })
       setCategories(result.data ?? [])
     } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : 'Could not load categories.',
-      )
+      toast.error(errorMessage(error, 'Could not load categories.'))
     } finally {
       setLoading(false)
     }
@@ -73,69 +84,59 @@ export default function ManageCategories() {
       }
 
       if (editingId) {
-        await updateCategory(editingId, payload)
+        await updateAdminCategory(editingId, payload)
         toast.success('Category updated successfully.')
       } else {
-        await createCategory(payload)
+        await createAdminCategory(payload)
         toast.success('Category created successfully.')
       }
 
       resetForm()
       await loadCategories()
     } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : 'Something went wrong.',
-      )
+      toast.error(errorMessage(error, 'Something went wrong.'))
     } finally {
       setSaving(false)
     }
   }
 
-  const handleEdit = (category: Category) => {
+  const handleEdit = (category: AdminCategory) => {
     setEditingId(category.id)
-
     setForm({
       name: category.name,
       description: category.description ?? '',
       image: category.image ?? '',
     })
-
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  const handleStatus = async (category: Category) => {
+  const handleStatus = async (category: AdminCategory) => {
     try {
-      if (category.isActive) {
-        await deactivateCategory(category.id)
-        toast.success('Category deactivated.')
-      } else {
-        await activateCategory(category.id)
-        toast.success('Category activated.')
-      }
-
+      await toggleAdminCategory(category.id, !category.isActive)
+      toast.success(
+        category.isActive ? 'Category deactivated.' : 'Category activated.',
+      )
       await loadCategories()
     } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : 'Could not update status.',
-      )
+      toast.error(errorMessage(error, 'Could not update status.'))
     }
   }
 
-  const handleDelete = async (category: Category) => {
-    const confirmed = window.confirm(
-      `Are you sure you want to delete "${category.name}"?`,
-    )
-
-    if (!confirmed) return
+  const confirmDelete = async () => {
+    if (!pendingDelete) return
 
     try {
-      await deleteCategory(category.id)
+      setDeleting(true)
+      await deleteAdminCategory(pendingDelete.id)
       toast.success('Category deleted.')
+
+      if (editingId === pendingDelete.id) resetForm()
+      setPendingDelete(null)
       await loadCategories()
     } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : 'Could not delete category.',
-      )
+      toast.error(errorMessage(error, 'Could not delete category.'))
+    } finally {
+      setDeleting(false)
     }
   }
 
@@ -170,11 +171,14 @@ export default function ManageCategories() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="mb-1.5 block text-sm font-medium">
+            <label
+              htmlFor="category-name"
+              className="mb-1.5 block text-sm font-medium"
+            >
               Category Name *
             </label>
-
             <Input
+              id="category-name"
               value={form.name}
               onChange={(e) =>
                 setForm((prev) => ({ ...prev, name: e.target.value }))
@@ -186,17 +190,17 @@ export default function ManageCategories() {
           </div>
 
           <div>
-            <label className="mb-1.5 block text-sm font-medium">
+            <label
+              htmlFor="category-description"
+              className="mb-1.5 block text-sm font-medium"
+            >
               Description
             </label>
-
             <textarea
+              id="category-description"
               value={form.description}
               onChange={(e) =>
-                setForm((prev) => ({
-                  ...prev,
-                  description: e.target.value,
-                }))
+                setForm((prev) => ({ ...prev, description: e.target.value }))
               }
               placeholder="Write category description..."
               rows={3}
@@ -205,11 +209,15 @@ export default function ManageCategories() {
           </div>
 
           <div>
-            <label className="mb-1.5 block text-sm font-medium">
+            <label
+              htmlFor="category-image"
+              className="mb-1.5 block text-sm font-medium"
+            >
               Image URL
             </label>
-
             <Input
+              id="category-image"
+              type="url"
               value={form.image}
               onChange={(e) =>
                 setForm((prev) => ({ ...prev, image: e.target.value }))
@@ -269,6 +277,7 @@ export default function ManageCategories() {
                 <tr>
                   <th className="px-5 py-3 font-medium">Category</th>
                   <th className="px-5 py-3 font-medium">Description</th>
+                  <th className="px-5 py-3 font-medium">Listings</th>
                   <th className="px-5 py-3 font-medium">Status</th>
                   <th className="px-5 py-3 text-right font-medium">Actions</th>
                 </tr>
@@ -281,13 +290,15 @@ export default function ManageCategories() {
                       <p className="font-medium text-[#0F1F2E]">
                         {category.name}
                       </p>
-                      <p className="text-xs text-slate-400">
-                        {category.slug}
-                      </p>
+                      <p className="text-xs text-slate-400">{category.slug}</p>
                     </td>
 
                     <td className="max-w-xs px-5 py-4 text-slate-500">
                       {category.description || '—'}
+                    </td>
+
+                    <td className="px-5 py-4 text-slate-600">
+                      {category.listingCount ?? 0}
                     </td>
 
                     <td className="px-5 py-4">
@@ -304,6 +315,7 @@ export default function ManageCategories() {
                           size="sm"
                           variant="outline"
                           onClick={() => handleEdit(category)}
+                          aria-label={`Edit ${category.name}`}
                         >
                           <Pencil className="h-4 w-4" />
                         </Button>
@@ -319,7 +331,8 @@ export default function ManageCategories() {
                         <Button
                           size="sm"
                           variant="destructive"
-                          onClick={() => handleDelete(category)}
+                          onClick={() => setPendingDelete(category)}
+                          aria-label={`Delete ${category.name}`}
                         >
                           <Trash2 className="h-4 w-4" />
                         </Button>
@@ -332,6 +345,35 @@ export default function ManageCategories() {
           </div>
         )}
       </section>
+
+      {/* Delete confirmation */}
+      <AlertDialog
+        open={Boolean(pendingDelete)}
+        onOpenChange={(open) => !open && !deleting && setPendingDelete(null)}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete this category?</AlertDialogTitle>
+            <AlertDialogDescription>
+              <span className="font-medium text-[#0F1F2E]">
+                {pendingDelete?.name}
+              </span>{' '}
+              will be permanently removed. This cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={confirmDelete}
+              disabled={deleting}
+            >
+              {deleting ? 'Deleting...' : 'Delete Category'}
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }
