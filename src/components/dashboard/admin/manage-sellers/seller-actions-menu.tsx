@@ -44,11 +44,10 @@ export default function SellerActionsMenu({
 
   return (
     <DropdownMenu>
-      {/* Same trigger pattern as user-actions-menu.tsx; switch to `render={...}` if you use Base UI */}
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label={`Actions for ${seller.name}`}>
-          <EllipsisIcon className="h-4 w-4" />
-        </Button>
+      <DropdownMenuTrigger
+        render={<Button variant="ghost" size="icon" aria-label={`Actions for ${seller.name}`} />}
+      >
+        <EllipsisIcon className="h-4 w-4" />
       </DropdownMenuTrigger>
 
       <DropdownMenuContent align="end" className="w-52">

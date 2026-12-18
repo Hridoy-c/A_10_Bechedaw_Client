@@ -27,13 +27,13 @@ async function getNavUser(): Promise<NavUser | null> {
     role?: string;
   };
 
+  if (!ROLES.includes(role as NavUser["role"])) return null;
+
   return {
     name: name || "User",
     email: email || undefined,
     image: image ?? undefined,
-    role: ROLES.includes(role as NavUser["role"])
-      ? (role as NavUser["role"])
-      : "user",
+    role: role as NavUser["role"],
   };
 }
 

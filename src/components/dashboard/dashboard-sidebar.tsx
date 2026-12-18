@@ -26,7 +26,10 @@ import {
 } from "lucide-react";
 
 import { authClient } from "@/lib/auth-client";
-import { toDashboardRole } from "@/lib/dashboard-role";
+import {
+  type DashboardRole,
+  type DashboardUser,
+} from "@/lib/dashboard-role";
 import { cn } from "@/lib/utils";
 import {
   Sidebar,
@@ -160,18 +163,20 @@ const itemClass =
 const activeItemClass =
   "bg-primary-700 text-white shadow-sm hover:bg-primary-700 hover:text-white after:absolute after:right-2.5 after:top-1/2 after:h-1.5 after:w-1.5 after:-translate-y-1/2 after:rounded-full after:bg-secondary-400 group-data-[collapsible=icon]:after:hidden";
 
-const DashboardSidebar = () => {
+const DashboardSidebar = ({
+  role,
+  user,
+}: {
+  role: DashboardRole;
+  user: DashboardUser;
+}) => {
   const pathname = usePathname();
   const router = useRouter();
   const { setOpenMobile } = useSidebar();
   const [loggingOut, setLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState<string | null>(null);
 
-  const { data: session } = authClient.useSession();
-  const user = session?.user;
-  const initial = user?.name?.trim().charAt(0).toUpperCase() || "?";
-
-  const role = toDashboardRole(user?.role);
+  const initial = user.name.trim().charAt(0).toUpperCase() || "?";
   const items = menuItemsByRole[role];
 
   const isActive = (item: MenuItem) =>
@@ -190,7 +195,7 @@ const DashboardSidebar = () => {
       return;
     }
 
-    clearAuthToken(); // <-- add this
+    clearAuthToken();
     router.push("/");
     router.refresh();
   };
@@ -277,10 +282,10 @@ const DashboardSidebar = () => {
             </span>
             <div className="min-w-0 flex-1 group-data-[collapsible=icon]:hidden">
               <p className="truncate text-sm font-semibold text-ink-900">
-                {user?.name ?? "Guest"}
+                {user.name}
               </p>
               <span className="mt-1 inline-flex rounded-full bg-primary-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary-800">
-                {user ? role : "Not signed in"}
+                {role}
               </span>
             </div>
           </div>

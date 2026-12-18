@@ -24,10 +24,10 @@ export default function UserActionsMenu({ user, onViewDetails, onViewOrders, onP
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label={`Actions for ${user.name}`}>
-          <EllipsisIcon className="h-4 w-4" />
-        </Button>
+      <DropdownMenuTrigger
+        render={<Button variant="ghost" size="icon" aria-label={`Actions for ${user.name}`} />}
+      >
+        <EllipsisIcon className="h-4 w-4" />
       </DropdownMenuTrigger>
 
       <DropdownMenuContent align="end" className="w-48">

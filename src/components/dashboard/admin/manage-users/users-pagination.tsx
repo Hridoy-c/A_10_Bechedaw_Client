@@ -9,6 +9,7 @@ interface Props {
   pageSize: number
   total: number
   onChange: (page: number) => void
+  label?: string
 }
 
 // 1 … 4 5 6 … 12
@@ -31,7 +32,7 @@ function getPageItems(current: number, total: number): (number | string)[] {
   return items
 }
 
-export default function UsersPagination({ page, pageSize, total, onChange }: Props) {
+export default function UsersPagination({ page, pageSize, total, onChange, label = 'users' }: Props) {
   const totalPages = Math.max(1, Math.ceil(total / pageSize))
   const from = total === 0 ? 0 : (page - 1) * pageSize + 1
   const to = Math.min(page * pageSize, total)
@@ -40,7 +41,7 @@ export default function UsersPagination({ page, pageSize, total, onChange }: Pro
     <div className="flex flex-col items-center justify-between gap-3 border-t border-slate-200 px-4 py-3 sm:flex-row">
       <p className="text-sm text-slate-500">
         Showing <span className="font-medium text-[#0F1F2E]">{from}–{to}</span> of{' '}
-        <span className="font-medium text-[#0F1F2E]">{total}</span> users
+        <span className="font-medium text-[#0F1F2E]">{total}</span> {label}
       </p>
 
       {totalPages > 1 && (

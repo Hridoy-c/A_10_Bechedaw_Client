@@ -12,12 +12,12 @@ export const SORT_OPTIONS = [
 
 // Icon + tint used for the image placeholder of each category
 export const CATEGORY_META = {
-  Electronics: { icon: Smartphone, tint: 'bg-[#DDEFEE] text-[#167D76]' },
-  Furniture: { icon: Armchair, tint: 'bg-[#FDEFD6] text-[#B36B00]' },
-  Vehicles: { icon: Car, tint: 'bg-[#E1E8F1] text-[#2B4A6B]' },
-  Books: { icon: BookOpen, tint: 'bg-[#ECE7F6] text-[#5B45A0]' },
-  Fashion: { icon: Shirt, tint: 'bg-[#FAE5EB] text-[#B3345A]' },
-  'Home Appliances': { icon: Refrigerator, tint: 'bg-[#E4F0E1] text-[#3F7A33]' },
+  Electronics: { icon: Smartphone, tint: 'bg-primary-100 text-primary-700' },
+  Furniture: { icon: Armchair, tint: 'bg-secondary-100 text-secondary-700' },
+  Vehicles: { icon: Car, tint: 'bg-ink-200 text-ink-700' },
+  Books: { icon: BookOpen, tint: 'bg-violet-100 text-violet-700' },
+  Fashion: { icon: Shirt, tint: 'bg-rose-100 text-rose-700' },
+  'Home Appliances': { icon: Refrigerator, tint: 'bg-emerald-100 text-emerald-700' },
 }
 
 export const mockListings = [

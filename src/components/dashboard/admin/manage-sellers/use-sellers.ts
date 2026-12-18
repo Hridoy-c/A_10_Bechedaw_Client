@@ -58,7 +58,15 @@ export function useSellers() {
   }, [])
 
   useEffect(() => {
-    load()
+    let cancelled = false
+
+    queueMicrotask(() => {
+      if (!cancelled) void load()
+    })
+
+    return () => {
+      cancelled = true
+    }
   }, [load])
 
   /** Calls the API, then swaps the updated seller into local state. Throws on failure. */

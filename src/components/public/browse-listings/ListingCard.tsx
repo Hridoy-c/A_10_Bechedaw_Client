@@ -1,14 +1,16 @@
 'use client'
 
 import { useState } from 'react'
-import { Heart, MapPin } from 'lucide-react'
+import { toast } from 'sonner'
+import { Eye, Heart, MapPin } from 'lucide-react'
+
 import { CATEGORY_META } from './mockListings'
 import type { Listing } from './types'
 
 const CONDITION_STYLES: Record<string, string> = {
   New: 'bg-emerald-600 text-white',
-  'Like New': 'bg-[#167D76] text-white',
-  Used: 'bg-slate-700 text-white',
+  'Like New': 'bg-primary-700 text-white',
+  Used: 'bg-ink-700 text-white',
   Refurbished: 'bg-violet-600 text-white',
 }
 
@@ -17,11 +19,24 @@ export const formatPrice = (n: number) => `৳ ${n.toLocaleString('en-BD')}`
 export default function ListingCard({ listing, view = 'grid' }: { listing: Listing; view?: string }) {
   const [saved, setSaved] = useState(false)
   const isList = view === 'list'
-  const { icon: Icon, tint } = CATEGORY_META[listing.category as keyof typeof CATEGORY_META]
+  const meta = CATEGORY_META[listing.category as keyof typeof CATEGORY_META]
+  const Icon = meta?.icon
+  const tint = meta?.tint ?? 'bg-primary-50 text-primary-700'
+
+  const toggleSaved = () => {
+    const next = !saved
+    setSaved(next)
+
+    if (next) {
+      toast.success('Added to wishlist', { description: listing.title })
+    } else {
+      toast.info('Removed from wishlist', { description: listing.title })
+    }
+  }
 
   return (
     <article
-      className={`group flex flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-[#0F1F2E]/[0.07] shadow-[0_1px_2px_rgba(15,31,46,0.06)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_16px_32px_-14px_rgba(15,31,46,0.3)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${
+      className={`group flex flex-col overflow-hidden rounded-3xl border border-ink-100 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-primary-200 hover:shadow-xl hover:shadow-primary-900/5 motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${
         isList ? 'sm:flex-row' : ''
       }`}
     >
@@ -38,17 +53,22 @@ export default function ListingCard({ listing, view = 'grid' }: { listing: Listi
           }}
         >
           {listing.image ? (
-            <img src={listing.image} alt={listing.title} className="absolute inset-0 h-full w-full object-cover" />
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={listing.image}
+              alt={listing.title}
+              className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105 motion-reduce:transform-none"
+            />
           ) : (
-            <span className="flex h-20 w-20 items-center justify-center rounded-full bg-white/80 shadow-sm transition duration-300 group-hover:scale-105 motion-reduce:transition-none">
-              <Icon className="h-9 w-9" strokeWidth={1.6} aria-hidden />
+            <span className="flex h-20 w-20 items-center justify-center rounded-full bg-white/85 shadow-sm ring-1 ring-ink-100 transition duration-300 group-hover:scale-105 motion-reduce:transition-none">
+              {Icon ? <Icon className="h-9 w-9" strokeWidth={1.6} aria-hidden /> : null}
             </span>
           )}
         </div>
 
         <span
           className={`absolute left-3 top-3 rounded-full px-2.5 py-1 text-xs font-semibold shadow-sm ${
-            CONDITION_STYLES[listing.condition]
+            CONDITION_STYLES[listing.condition] ?? 'bg-ink-700 text-white'
           }`}
         >
           {listing.condition}
@@ -56,12 +76,12 @@ export default function ListingCard({ listing, view = 'grid' }: { listing: Listi
 
         <button
           type="button"
-          onClick={() => setSaved((s) => !s)}
+          onClick={toggleSaved}
           aria-pressed={saved}
           aria-label={saved ? `Remove ${listing.title} from wishlist` : `Add ${listing.title} to wishlist`}
-          className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-slate-500 shadow-sm backdrop-blur transition hover:text-rose-500 active:scale-90"
+          className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-ink-500 shadow-sm backdrop-blur transition hover:text-rose-500 active:scale-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
         >
-          <Heart className={`h-[18px] w-[18px] ${saved ? 'fill-rose-500 text-rose-500' : ''}`} />
+          <Heart className={`h-[18px] w-[18px] ${saved ? 'fill-rose-500 text-rose-500' : ''}`} aria-hidden />
         </button>
 
         {/* Price tag */}
@@ -71,35 +91,41 @@ export default function ListingCard({ listing, view = 'grid' }: { listing: Listi
           }`}
         >
           <span
-            className="relative block bg-[#FFA51F] py-1.5 pl-6 pr-3.5 font-['Poppins'] text-[15px] font-bold text-[#0F1F2E]"
+            className="relative block bg-secondary-400 py-1.5 pl-6 pr-3.5 font-heading text-[15px] font-bold text-ink-900 shadow-sm"
             style={{ clipPath: 'polygon(14px 0, 100% 0, 100% 100%, 14px 100%, 0 50%)' }}
           >
-            <span className="absolute left-[9px] top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-[#0F1F2E]/30" />
+            <span className="absolute left-[9px] top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-ink-900/30" />
             {formatPrice(listing.price)}
           </span>
         </div>
       </div>
 
       {/* Body */}
-      <div className={`flex flex-1 flex-col gap-1.5 px-4 pb-4 ${isList ? 'pt-6 sm:pt-5' : 'pt-7'}`}>
-        <p className="text-xs font-medium text-[#167D76]">{listing.category}</p>
-        <h3 className="line-clamp-1 font-['Poppins'] text-[15px] font-semibold leading-snug text-[#0F1F2E]">
+      <div className={`flex flex-1 flex-col gap-1.5 px-5 pb-5 ${isList ? 'pt-6 sm:pt-5' : 'pt-7'}`}>
+        <p className="text-xs font-semibold uppercase tracking-wide text-primary-700">{listing.category}</p>
+        <h3 className="line-clamp-1 font-heading text-base font-semibold leading-snug text-ink-900">
           {listing.title}
         </h3>
-        <p className="line-clamp-2 text-sm leading-relaxed text-slate-500">{listing.description}</p>
+        <p className="line-clamp-2 text-sm leading-relaxed text-ink-500">{listing.description}</p>
 
-        <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-600">
-          <MapPin className="h-3.5 w-3.5 shrink-0 text-[#167D76]" aria-hidden />
+        <p className="mt-1 flex items-center gap-1.5 text-sm text-ink-600">
+          <MapPin className="h-3.5 w-3.5 shrink-0 text-primary-600" aria-hidden />
           {listing.location}
         </p>
 
         <button
           type="button"
-          className={`mt-3 rounded-lg border border-[#167D76] px-4 py-2 text-sm font-semibold text-[#167D76] transition hover:bg-[#167D76] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#167D76]/40 ${
+          onClick={() =>
+            toast.info('Listing details are coming soon.', {
+              description: listing.title,
+            })
+          }
+          className={`mt-3 inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-primary-700 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 ${
             isList ? 'w-full sm:w-auto sm:self-start' : 'w-full'
           }`}
         >
-          View Details
+          <Eye className="h-4 w-4" aria-hidden />
+          View details
         </button>
       </div>
     </article>

@@ -1,12 +1,14 @@
 'use client'
 
 import { useEffect, useState, type ReactNode } from 'react'
+import { toast } from 'sonner'
 import { ChevronDown, MapPin, Search, SlidersHorizontal, X } from 'lucide-react'
+
 import { CATEGORIES, CONDITIONS, SORT_OPTIONS } from './mockListings'
 import type { Filters, SetFilter } from './types'
 
 const control =
-  'h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-[#0F1F2E] placeholder:text-slate-400 transition focus:border-[#167D76] focus:outline-none focus:ring-2 focus:ring-[#167D76]/25'
+  'h-10 w-full rounded-xl border border-ink-200 bg-white px-3 text-sm text-ink-900 shadow-sm placeholder:text-ink-400 transition focus:border-primary-600 focus:outline-none focus:ring-3 focus:ring-primary-200/60'
 
 type FieldProps = {
   label: string
@@ -33,7 +35,7 @@ type InputProps = {
 function Field({ label, htmlFor, className = '', children }: FieldProps) {
   return (
     <div className={className}>
-      <label htmlFor={htmlFor} className="mb-1 block text-xs font-medium text-slate-500">
+      <label htmlFor={htmlFor} className="mb-1.5 block text-xs font-semibold text-ink-500">
         {label}
       </label>
       {children}
@@ -60,7 +62,10 @@ function SelectField({ id, label, value, onChange, options, className }: SelectP
             )
           })}
         </select>
-        <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+        <ChevronDown
+          className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400"
+          aria-hidden
+        />
       </div>
     </Field>
   )
@@ -81,7 +86,7 @@ function PriceFields({ idPrefix, filters, setFilter, className }: InputProps & {
           className={control}
           aria-label="Minimum price"
         />
-        <span className="text-slate-300">–</span>
+        <span className="text-ink-300">–</span>
         <input
           id={`${idPrefix}-max`}
           type="number"
@@ -102,7 +107,10 @@ function LocationField({ id, filters, setFilter, className }: InputProps & { id:
   return (
     <Field label="Location" htmlFor={id} className={className}>
       <div className="relative">
-        <MapPin className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+        <MapPin
+          className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400"
+          aria-hidden
+        />
         <input
           id={id}
           type="text"
@@ -122,11 +130,14 @@ function SearchField({ id, filters, setFilter, className = '' }: InputProps & { 
       <label htmlFor={id} className="sr-only">
         Search products
       </label>
-      <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+      <Search
+        className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400"
+        aria-hidden
+      />
       <input
         id={id}
         type="search"
-        placeholder="Search products..."
+        placeholder="Search listings by title or keyword..."
         value={filters.query}
         onChange={(e) => setFilter('query', e.target.value)}
         className={`${control} pl-9`}
@@ -145,34 +156,36 @@ type FilterBarProps = {
 export default function FilterBar({ filters, setFilter, onClear, activeCount }: FilterBarProps) {
   const [open, setOpen] = useState(false)
 
-  // Drawer: close on Escape, lock page scroll while open
   useEffect(() => {
     if (!open) return
+
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setOpen(false)
     }
     document.addEventListener('keydown', onKey)
-    const prev = document.body.style.overflow
+    const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
+
     return () => {
       document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = prev
+      document.body.style.overflow = previousOverflow
     }
   }, [open])
 
-  return (
-    <div className="border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur lg:sticky lg:top-0 lg:z-30">
-      <style>{`
-        @keyframes bd-sheet-in { from { transform: translateY(24px); opacity: 0 } to { transform: none; opacity: 1 } }
-        @keyframes bd-fade-in { from { opacity: 0 } to { opacity: 1 } }
-        @media (prefers-reduced-motion: reduce) { .bd-sheet, .bd-fade { animation: none !important } }
-      `}</style>
+  const showResults = () => {
+    setOpen(false)
+    toast.success('Filters applied', {
+      description: 'Your listing results are up to date.',
+    })
+  }
 
+  return (
+    <div className="sticky top-0 z-30 border-b border-ink-100 bg-white/90 shadow-sm backdrop-blur-xl lg:sticky">
       {/* Desktop bar */}
-      <div className="mx-auto hidden max-w-7xl space-y-3 px-8 py-4 lg:block">
+      <div className="container-x hidden py-4 lg:block">
         <div className="grid grid-cols-12 items-end gap-3">
-          <div className="col-span-5">
-            <span className="mb-1 block text-xs font-medium text-slate-500">Search</span>
+          <div className="col-span-4">
+            <span className="mb-1.5 block text-xs font-semibold text-ink-500">Search</span>
             <SearchField id="search-desktop" filters={filters} setFilter={setFilter} />
           </div>
           <SelectField
@@ -197,20 +210,20 @@ export default function FilterBar({ filters, setFilter, onClear, activeCount }: 
             value={filters.sort}
             onChange={(v) => setFilter('sort', v)}
             options={SORT_OPTIONS}
-            className="col-span-3"
+            className="col-span-4"
           />
         </div>
-        <div className="flex items-end gap-3">
+        <div className="mt-3 flex flex-wrap items-end gap-3">
           <PriceFields idPrefix="price-desktop" filters={filters} setFilter={setFilter} className="w-72" />
-          <LocationField id="location-desktop" filters={filters} setFilter={setFilter} className="w-64" />
+          <LocationField id="location-desktop" filters={filters} setFilter={setFilter} className="w-72" />
           <button
             type="button"
             onClick={onClear}
             disabled={activeCount === 0}
-            className="ml-auto flex h-10 items-center gap-2 rounded-lg border border-slate-200 px-4 text-sm font-semibold text-[#0F1F2E] transition hover:border-[#167D76] hover:text-[#167D76] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-slate-200 disabled:hover:text-[#0F1F2E]"
+            className="ml-auto inline-flex h-10 items-center gap-2 rounded-xl border border-ink-200 bg-white px-4 text-sm font-semibold text-ink-700 shadow-sm transition hover:border-primary-600 hover:text-primary-700 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-ink-200 disabled:hover:text-ink-700"
           >
-            <X className="h-4 w-4" />
-            Clear Filters
+            <X className="h-4 w-4" aria-hidden />
+            Clear filters
           </button>
         </div>
       </div>
@@ -221,12 +234,12 @@ export default function FilterBar({ filters, setFilter, onClear, activeCount }: 
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="relative flex h-10 items-center gap-2 rounded-lg bg-[#0F1F2E] px-4 text-sm font-semibold text-white transition hover:bg-[#1b3247]"
+          className="relative inline-flex h-10 items-center gap-2 rounded-xl bg-ink-900 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-800"
         >
-          <SlidersHorizontal className="h-4 w-4" />
+          <SlidersHorizontal className="h-4 w-4" aria-hidden />
           Filters
           {activeCount > 0 && (
-            <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#FFA51F] px-1 text-xs font-bold text-[#0F1F2E]">
+            <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-secondary-400 px-1 text-xs font-bold text-ink-900">
               {activeCount}
             </span>
           )}
@@ -240,22 +253,21 @@ export default function FilterBar({ filters, setFilter, onClear, activeCount }: 
             type="button"
             aria-label="Close filters"
             onClick={() => setOpen(false)}
-            className="bd-fade absolute inset-0 bg-[#0F1F2E]/50"
-            style={{ animation: 'bd-fade-in .2s ease-out' }}
+            className="absolute inset-0 bg-ink-900/55 backdrop-blur-sm"
           />
-          <div
-            className="bd-sheet absolute inset-x-0 bottom-0 flex max-h-[88vh] flex-col rounded-t-2xl bg-white shadow-2xl"
-            style={{ animation: 'bd-sheet-in .25s ease-out' }}
-          >
-            <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-              <h2 className="font-['Poppins'] text-base font-semibold">Filters</h2>
+          <div className="absolute inset-x-0 bottom-0 flex max-h-[88vh] flex-col rounded-t-3xl border border-ink-100 bg-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-ink-100 px-5 py-4">
+              <div>
+                <h2 className="font-heading text-base font-semibold text-ink-900">Refine results</h2>
+                <p className="text-xs text-ink-500">Narrow listings to match your needs.</p>
+              </div>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Close filters"
-                className="flex h-9 w-9 items-center justify-center rounded-full text-slate-500 transition hover:bg-slate-100"
+                className="flex h-9 w-9 items-center justify-center rounded-full text-ink-500 transition hover:bg-ink-50 hover:text-ink-800"
               >
-                <X className="h-5 w-5" />
+                <X className="h-5 w-5" aria-hidden />
               </button>
             </div>
 
@@ -285,18 +297,18 @@ export default function FilterBar({ filters, setFilter, onClear, activeCount }: 
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-3 border-t border-slate-100 px-5 py-4">
+            <div className="grid grid-cols-2 gap-3 border-t border-ink-100 px-5 py-4">
               <button
                 type="button"
                 onClick={onClear}
-                className="h-11 rounded-lg border border-slate-200 text-sm font-semibold transition hover:border-[#167D76] hover:text-[#167D76]"
+                className="h-11 rounded-xl border border-ink-200 text-sm font-semibold text-ink-700 transition hover:border-primary-600 hover:text-primary-700"
               >
-                Clear Filters
+                Clear filters
               </button>
               <button
                 type="button"
-                onClick={() => setOpen(false)}
-                className="h-11 rounded-lg bg-[#167D76] text-sm font-semibold text-white transition hover:bg-[#0F635D]"
+                onClick={showResults}
+                className="h-11 rounded-xl bg-primary-700 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-800"
               >
                 Show results
               </button>

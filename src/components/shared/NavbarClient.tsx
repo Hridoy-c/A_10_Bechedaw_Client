@@ -58,6 +58,8 @@ type UserLink = { href: string; label: string; icon: LucideIcon };
 
 function getUserLinks(user: NavUser): UserLink[] {
   const dashboardRole = toDashboardRole(user.role);
+  if (!dashboardRole) return [];
+
   const base = `/dashboard/${dashboardRole}`;
 
   return [

@@ -1,13 +1,24 @@
 export type DashboardRole = "buyer" | "seller" | "admin";
 
+export type DashboardUser = {
+  name: string;
+  email?: string;
+  image?: string | null;
+};
+
 const DASHBOARD_ROLES: readonly DashboardRole[] = ["buyer", "seller", "admin"];
 
 /**
- * Normalizes session/account roles to the dashboard route slugs used by the UI.
- * Account role "user" is the buyer dashboard.
+ * Converts an account role to a dashboard route role.
+ * Returns null when the role is missing or unknown so callers never silently
+ * treat an unresolved user as a buyer.
  */
-export function toDashboardRole(role: unknown): DashboardRole {
-  return DASHBOARD_ROLES.includes(role as DashboardRole)
-    ? (role as DashboardRole)
-    : "buyer";
+export function toDashboardRole(role: unknown): DashboardRole | null {
+  if (role === "user" || role === "buyer") return "buyer";
+  if (role === "seller" || role === "admin") return role;
+  return null;
+}
+
+export function isDashboardRole(value: unknown): value is DashboardRole {
+  return DASHBOARD_ROLES.includes(value as DashboardRole);
 }

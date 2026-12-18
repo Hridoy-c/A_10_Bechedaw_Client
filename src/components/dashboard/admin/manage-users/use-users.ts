@@ -1,23 +1,24 @@
 'use client'
-import { useCallback, useEffect, useState } from 'react'
+
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { banUser as banUserAction, promoteUser, unbanUser as unbanUserAction } from '@/lib/actions/users'
 import { getAllUsers } from '@/lib/api/users'
 
 import type { AdminUser, SellerStatus, UserRole } from './types'
 
-/* -------------------------------------------------------------------------- */
-/*  Mapping: adjust the field names here once to match your API response.     */
-/* -------------------------------------------------------------------------- */
+const CACHE_KEY = 'bechedaw:admin-users:v1'
 
 const toSellerStatus = (value: unknown): SellerStatus | null => {
-  const v = String(value ?? '').toLowerCase()
-  return v === 'pending' || v === 'approved' || v === 'rejected' ? v : null
+  const valueText = String(value ?? '').toLowerCase()
+  return valueText === 'pending' || valueText === 'approved' || valueText === 'rejected'
+    ? valueText
+    : null
 }
 
 const toRole = (value: unknown): UserRole => {
-  const v = String(value ?? 'user').toLowerCase()
-  return v === 'admin' || v === 'seller' ? v : 'user'
+  const valueText = String(value ?? 'user').toLowerCase()
+  return valueText === 'admin' || valueText === 'seller' ? valueText : 'user'
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -36,12 +37,12 @@ function mapUser(raw: Raw): AdminUser {
     banned: Boolean(raw.banned ?? raw.isBanned),
     createdAt: new Date(raw.createdAt ?? Date.now()).toISOString(),
     orders: Array.isArray(raw.orders)
-      ? raw.orders.map((o: Raw) => ({
-          id: String(o.id ?? o._id),
-          title: o.title ?? o.listing?.title ?? 'Order',
-          total: Number(o.total ?? o.amount ?? 0),
-          status: String(o.status ?? 'pending'),
-          createdAt: new Date(o.createdAt ?? Date.now()).toISOString(),
+      ? raw.orders.map((order: Raw) => ({
+          id: String(order.id ?? order._id),
+          title: order.title ?? order.listing?.title ?? 'Order',
+          total: Number(order.total ?? order.amount ?? 0),
+          status: String(order.status ?? 'pending'),
+          createdAt: new Date(order.createdAt ?? Date.now()).toISOString(),
         }))
       : [],
   }
@@ -49,41 +50,97 @@ function mapUser(raw: Raw): AdminUser {
 
 const extractList = (raw: unknown): Raw[] => {
   if (Array.isArray(raw)) return raw
-  const r = raw as Raw | null
-  return r?.users ?? r?.data ?? []
+  const result = raw as Raw | null
+  return result?.data ?? result?.users ?? []
 }
 
-/* -------------------------------------------------------------------------- */
+function readCachedUsers(): AdminUser[] | null {
+  if (typeof window === 'undefined') return null
+
+  try {
+    const stored = window.localStorage.getItem(CACHE_KEY)
+    if (!stored) return null
+
+    const parsed: unknown = JSON.parse(stored)
+    if (!Array.isArray(parsed)) return null
+
+    return parsed.filter((item): item is AdminUser => {
+      if (!item || typeof item !== 'object') return false
+      const candidate = item as Partial<AdminUser>
+      return typeof candidate.id === 'string' && typeof candidate.name === 'string'
+    })
+  } catch {
+    return null
+  }
+}
+
+function writeCachedUsers(users: AdminUser[]) {
+  if (typeof window === 'undefined') return
+
+  try {
+    window.localStorage.setItem(CACHE_KEY, JSON.stringify(users))
+  } catch {
+    // Storage can be unavailable in private browsing; the in-memory list still works.
+  }
+}
 
 export function useUsers() {
   const [users, setUsers] = useState<AdminUser[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const usersRef = useRef<AdminUser[]>([])
 
-  const load = useCallback(async () => {
-    setLoading(true)
-    setError(null)
-    try {
-      const raw = await getAllUsers()
-      setUsers(extractList(raw).map(mapUser))
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not load users.')
-    } finally {
-      setLoading(false)
-    }
+  const commit = useCallback((next: AdminUser[]) => {
+    usersRef.current = next
+    setUsers(next)
+    writeCachedUsers(next)
   }, [])
 
+  const load = useCallback(
+    async (options?: { silent?: boolean }) => {
+      if (!options?.silent) setLoading(true)
+      setError(null)
+
+      try {
+        const raw = await getAllUsers()
+        commit(extractList(raw).map(mapUser))
+      } catch (cause) {
+        setError(cause instanceof Error ? cause.message : 'Could not load users.')
+      } finally {
+        setLoading(false)
+      }
+    },
+    [commit],
+  )
+
   useEffect(() => {
-    load()
+    let cancelled = false
+
+    queueMicrotask(() => {
+      if (cancelled) return
+
+      const cached = readCachedUsers()
+      if (cached?.length) {
+        usersRef.current = cached
+        setUsers(cached)
+        setLoading(false)
+      }
+
+      void load({ silent: Boolean(cached?.length) })
+    })
+
+    return () => {
+      cancelled = true
+    }
   }, [load])
 
-  const patchUser = (id: string, patch: Partial<AdminUser>) =>
-    setUsers((list) => list.map((u) => (u.id === id ? { ...u, ...patch } : u)))
+  const patchUser = (id: string, patch: Partial<AdminUser>) => {
+    commit(
+      usersRef.current.map((user) => (user.id === id ? { ...user, ...patch } : user)),
+    )
+  }
 
-  /* ---- Actions: UI-only for now -------------------------------------------
-     Each one should call your API, then update local state on success.
-     Throw an Error on failure; the page shows it as an error toast.        */
-
+  /* Actions call the admin API first; local state is only updated on success. */
   const banUser = async (id: string) => {
     await banUserAction(id)
     patchUser(id, { banned: true })
@@ -100,6 +157,13 @@ export function useUsers() {
     patchUser(id, { role: 'seller', sellerStatus: 'approved' })
   }
 
-  return { users, loading, error, reload: load, banUser, unbanUser, promoteToSeller }
+  return {
+    users,
+    loading,
+    error,
+    reload: () => load(),
+    banUser,
+    unbanUser,
+    promoteToSeller,
+  }
 }
-

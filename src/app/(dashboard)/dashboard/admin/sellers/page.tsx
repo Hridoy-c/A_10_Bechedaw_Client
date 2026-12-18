@@ -1,5 +1,7 @@
 import ManageSellers from '@/components/dashboard/admin/manage-sellers/manage-sellers'
+import { requireDashboardRole } from '@/lib/dashboard-session'
 
-export default function AdminSellersPage() {
+export default async function AdminSellersPage() {
+  await requireDashboardRole('admin')
   return <ManageSellers />
 }

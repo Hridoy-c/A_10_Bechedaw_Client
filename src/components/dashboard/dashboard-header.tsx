@@ -3,15 +3,12 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
-import { authClient } from '@/lib/auth-client'
-import { toDashboardRole } from '@/lib/dashboard-role'
+import type { DashboardRole } from '@/lib/dashboard-role'
 import { SidebarTrigger } from '@/components/ui/sidebar'
 import { menuItemsByRole } from './dashboard-sidebar'
 
-const DashboardHeader = () => {
+const DashboardHeader = ({ role }: { role: DashboardRole }) => {
   const pathname = usePathname()
-  const { data: session } = authClient.useSession()
-  const role = toDashboardRole(session?.user?.role)
 
   // Pick the longest matching menu href so nested routes resolve correctly
   const current = [...menuItemsByRole[role]]
