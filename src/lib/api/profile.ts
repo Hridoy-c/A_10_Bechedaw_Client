@@ -7,6 +7,7 @@ export type ProfileUser = {
   image: string | null
   phone: string | null
   address: string | null
+  city: string | null
   businessName: string | null
   businessDescription: string | null
   emailVerified: boolean
@@ -22,6 +23,7 @@ export type ProfileUpdatePayload = {
   image?: string | null
   phone?: string | null
   address?: string | null
+  city?: string | null
   businessName?: string | null
   businessDescription?: string | null
 }
