@@ -29,3 +29,16 @@ export type ProfileUpdatePayload = {
 export async function getMyProfile() {
   return requestApp<{ user: ProfileUser }>('/users/me')
 }
+
+// Backend accepts partial updates, so every field is optional here.
+export async function updateMyProfile(payload: Partial<ProfileUpdatePayload>) {
+  return requestApp<{ user: ProfileUser }>('/users/me', {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  })
+}
+
+// Pass a base64 data URL or an https URL to set the image, or null to remove it.
+export async function updateMyProfileImage(image: string | null) {
+  return updateMyProfile({ image })
+}

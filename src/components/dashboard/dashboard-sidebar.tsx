@@ -26,10 +26,7 @@ import {
 } from "lucide-react";
 
 import { authClient } from "@/lib/auth-client";
-import {
-  type DashboardRole,
-  type DashboardUser,
-} from "@/lib/dashboard-role";
+import { type DashboardRole, type DashboardUser } from "@/lib/dashboard-role";
 import { cn } from "@/lib/utils";
 import {
   Sidebar,
@@ -147,6 +144,11 @@ export const menuItemsByRole: Record<Role, MenuItem[]> = {
       label: "Manage Reviews",
       href: "/dashboard/admin/reviews",
       icon: StarIcon,
+    },
+    {
+      label: "Profile Settings",
+      href: "/dashboard/admin/profile",
+      icon: UserCogIcon,
     },
   ],
 };
