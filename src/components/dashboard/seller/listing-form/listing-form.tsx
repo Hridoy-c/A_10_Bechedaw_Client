@@ -379,9 +379,21 @@ export default function ListingForm({
                     'border-rose-500',
                 )}
               >
-                <NativeSelectOption value="">
-                  Select a category
-                </NativeSelectOption>
+                <select
+  name="categoryId"
+  value={values.categoryId}
+  onChange={(e) => setField('categoryId', e.target.value)}
+  required
+  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2"
+>
+  <option value="">Select a category</option>
+
+  {categories.map((category) => (
+    <option key={category.id} value={category.id}>
+      {category.name}
+    </option>
+  ))}
+</select>
 
                 {categories.map((category) => (
                   <NativeSelectOption
