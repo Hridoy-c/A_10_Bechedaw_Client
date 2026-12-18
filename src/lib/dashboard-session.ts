@@ -25,10 +25,13 @@ export const getDashboardSession = cache(async (): Promise<DashboardSession> => 
   const role = toDashboardRole((session.user as { role?: string }).role);
   if (!role) redirect("/login");
 
-  const { name, email, image } = session.user as {
+  const { name, email, image, sellerStatus, sellerSuspended, banned } = session.user as {
     name?: string;
     email?: string;
     image?: string | null;
+    sellerStatus?: string | null;
+    sellerSuspended?: boolean;
+    banned?: boolean;
   };
 
   return {
@@ -37,6 +40,9 @@ export const getDashboardSession = cache(async (): Promise<DashboardSession> => 
       name: name || "User",
       email: email || undefined,
       image: image ?? null,
+      sellerStatus: sellerStatus ?? undefined,
+      sellerSuspended: Boolean(sellerSuspended),
+      banned: Boolean(banned),
     },
   };
 });
@@ -44,5 +50,17 @@ export const getDashboardSession = cache(async (): Promise<DashboardSession> => 
 export async function requireDashboardRole(role: DashboardRole) {
   const session = await getDashboardSession();
   if (session.role !== role) redirect(`/dashboard/${session.role}`);
+  return session;
+}
+
+/** Seller dashboard pages require the same approved seller state enforced by the API. */
+export async function requireApprovedSeller() {
+  const session = await requireDashboardRole("seller");
+  const { sellerStatus, sellerSuspended, banned } = session.user;
+
+  if (sellerStatus !== "approved" || sellerSuspended || banned) {
+    redirect("/unauthorized");
+  }
+
   return session;
 }

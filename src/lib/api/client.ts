@@ -40,9 +40,16 @@ export async function getAuthToken(): Promise<string | null> {
   }
 }
 
-export async function request<T>(path: string, init?: RequestInit): Promise<T> {
+export type ApiScope = 'admin' | 'app'
+
+export async function request<T>(
+  path: string,
+  init?: RequestInit,
+  scope: ApiScope = 'admin',
+): Promise<T> {
   const token = await getAuthToken()
-  const url = `${API_URL}/api/admin${path}`
+  const prefix = scope === 'admin' ? '/api/admin' : '/api'
+  const url = `${API_URL}${prefix}${path}`
 
   let res: Response
   try {
@@ -74,4 +81,9 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   }
 
   return res.json() as Promise<T>
+}
+
+/** Seller/category/profile endpoints are mounted outside the admin-only router. */
+export function requestApp<T>(path: string, init?: RequestInit): Promise<T> {
+  return request<T>(path, init, 'app')
 }

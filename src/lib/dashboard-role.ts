@@ -4,6 +4,9 @@ export type DashboardUser = {
   name: string;
   email?: string;
   image?: string | null;
+  sellerStatus?: string | null;
+  sellerSuspended?: boolean;
+  banned?: boolean;
 };
 
 const DASHBOARD_ROLES: readonly DashboardRole[] = ["buyer", "seller", "admin"];

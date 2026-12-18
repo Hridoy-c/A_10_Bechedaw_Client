@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import DashboardOverview from "@/components/dashboard/DashboardOverview";
-import { requireDashboardRole } from "@/lib/dashboard-session";
+import { requireApprovedSeller } from "@/lib/dashboard-session";
 
 export const metadata: Metadata = {
   title: "Seller dashboard | Bechedaw.com",
@@ -8,6 +8,6 @@ export const metadata: Metadata = {
 };
 
 export default async function SellerDashboardPage() {
-  await requireDashboardRole("seller");
+  await requireApprovedSeller();
   return <DashboardOverview role="seller" />;
 }

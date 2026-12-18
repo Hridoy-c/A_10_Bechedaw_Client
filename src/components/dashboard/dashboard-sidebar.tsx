@@ -106,7 +106,7 @@ export const menuItemsByRole: Record<Role, MenuItem[]> = {
     },
     {
       label: "Profile Settings",
-      href: "/dashboard/seller/settings",
+      href: "/dashboard/seller/profile",
       icon: UserCogIcon,
     },
   ],

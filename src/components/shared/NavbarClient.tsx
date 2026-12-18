@@ -81,7 +81,11 @@ function getUserLinks(user: NavUser): UserLink[] {
       label: "My Orders",
       icon: ShoppingBag,
     },
-    { href: `${base}/settings`, label: "Profile Settings", icon: Settings },
+    {
+      href: dashboardRole === "seller" ? "/dashboard/seller/profile" : `${base}/settings`,
+      label: "Profile Settings",
+      icon: Settings,
+    },
   ];
 }
 
