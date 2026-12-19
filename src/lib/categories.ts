@@ -1,3 +1,4 @@
+
 import { cache } from 'react'
 
 import { getActiveCategories } from '@/lib/api/categories'
@@ -12,32 +13,68 @@ export type Category = {
   approvedCount?: number
 }
 
-const loadListings = cache(() => getPublicListings())
+const loadListings = cache(async () => {
+  try {
+    return await getPublicListings()
+  } catch (error) {
+    console.error('Failed to load public listings:', error)
+    return { data: [] }
+  }
+})
 
 export const getCategories = cache(async (): Promise<Category[]> => {
-  const [{ data: categories }, { data: listings }] = await Promise.all([
-    getActiveCategories(),
-    loadListings(),
-  ])
+  try {
+    const [categoryResponse, listingResponse] = await Promise.all([
+      getActiveCategories(),
+      loadListings(),
+    ])
 
-  return categories.map((category) => ({
-    id: category.id,
-    name: category.name,
-    slug: category.slug,
-    description: category.description ?? undefined,
-    image: category.image ?? undefined,
-    approvedCount: listings.filter((listing) => listing.category === category.name).length,
-  }))
+    const categories = categoryResponse?.data ?? []
+    const listings = listingResponse?.data ?? []
+
+    return categories.map((category) => ({
+      id: category.id,
+      name: category.name,
+      slug: category.slug,
+      description: category.description ?? undefined,
+      image: category.image ?? undefined,
+      approvedCount: listings.filter(
+        (listing) =>
+          listing.category?.toLowerCase() === category.name.toLowerCase(),
+      ).length,
+    }))
+  } catch (error) {
+    console.error('Failed to load categories:', error)
+    return []
+  }
 })
 
 export async function getCategory(slug: string) {
-  return (await getCategories()).find((category) => category.slug === slug) ?? null
+  const categories = await getCategories()
+
+  return (
+    categories.find(
+      (category) => category.slug.toLowerCase() === slug.toLowerCase(),
+    ) ?? null
+  )
 }
 
 export async function getApprovedListings(slug: string) {
   const category = await getCategory(slug)
+
   if (!category) return []
 
-  const { data } = await loadListings()
-  return data.filter((listing) => listing.category === category.name).map(toBrowseListing)
+  try {
+    const { data } = await loadListings()
+
+    return (data ?? [])
+      .filter(
+        (listing) =>
+          listing.category?.toLowerCase() === category.name.toLowerCase(),
+      )
+      .map(toBrowseListing)
+  } catch (error) {
+    console.error('Failed to load category listings:', error)
+    return []
+  }
 }

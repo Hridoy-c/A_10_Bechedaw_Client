@@ -51,6 +51,8 @@ export function activateCategory(id: string) {
   })
 }
 
+
+
 export function deactivateCategory(id: string) {
   return requestApp(`/categories/${encodeURIComponent(id)}/deactivate`, {
     method: 'PATCH',
