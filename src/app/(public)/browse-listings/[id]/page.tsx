@@ -8,21 +8,21 @@ type Props = { params: Promise<{ id: string }> }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params
-  const listing = await getListingDetail(id)
+  const result = await getListingDetail(id)
 
-  if (!listing) return { title: 'Listing not found | Bechedaw.com' }
+  if (!result) return { title: 'Listing not found | Bechedaw.com' }
 
   return {
-    title: `${listing.title} | Bechedaw.com`,
-    description: listing.description.slice(0, 155),
+    title: `${result.listing.title} | Bechedaw.com`,
+    description: result.listing.description.slice(0, 155),
   }
 }
 
 export default async function ListingDetailPage({ params }: Props) {
   const { id } = await params
-  const listing = await getListingDetail(id)
+  const result = await getListingDetail(id)
 
-  if (!listing) notFound()
+  if (!result) notFound()
 
-  return <ListingDetailsView listing={listing} />
+  return <ListingDetailsView listing={result.listing} related={result.related} />
 }

@@ -3,7 +3,13 @@ import { ChevronRight, Layers3, Sparkles, Tag } from 'lucide-react'
 
 import { CATEGORIES, mockListings } from './mockListings'
 
-export default function PageHeader() {
+export default function PageHeader({
+  listingCount,
+  categoryCount,
+}: {
+  listingCount: number | null
+  categoryCount: number | null
+}) {
   return (
     <section className="relative overflow-hidden bg-gradient-to-br from-ink-900 via-ink-800 to-primary-900">
       <div

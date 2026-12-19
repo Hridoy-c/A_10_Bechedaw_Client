@@ -1,4 +1,7 @@
-import { mockListings } from '@/components/public/browse-listings/mockListings'
+import { cache } from 'react'
+
+import { getActiveCategories } from '@/lib/api/categories'
+import { getPublicListings, toBrowseListing } from '@/lib/api/public-listings'
 
 export type Category = {
   id: string | number
@@ -9,31 +12,32 @@ export type Category = {
   approvedCount?: number
 }
 
-const DUMMY = [
-  { name: 'Electronics', slug: 'electronics', description: 'Phones, laptops and gadgets ready for a new owner.' },
-  { name: 'Furniture', slug: 'furniture', description: 'Sofas, tables and shelves for every room.' },
-  { name: 'Vehicles', slug: 'vehicles', description: 'Used motorbikes, cars and bicycles.' },
-  { name: 'Books', slug: 'books', description: 'Novels, textbooks and study guides.' },
-  { name: 'Fashion', slug: 'fashion', description: 'Clothing and accessories in good condition.' },
-  { name: 'Home Appliances', slug: 'home-appliances', description: 'Refrigerators, ovens and other home essentials.' },
-]
+const loadListings = cache(() => getPublicListings())
 
-const categories: Category[] = DUMMY.map((c, i) => ({
-  ...c,
-  id: i + 1,
-  image: `/categories/${c.slug}.jpg`,
-  approvedCount: mockListings.filter((l) => l.category === c.name).length,
-}))
+export const getCategories = cache(async (): Promise<Category[]> => {
+  const [{ data: categories }, { data: listings }] = await Promise.all([
+    getActiveCategories(),
+    loadListings(),
+  ])
 
-export async function getCategories() {
-  return categories
-}
+  return categories.map((category) => ({
+    id: category.id,
+    name: category.name,
+    slug: category.slug,
+    description: category.description ?? undefined,
+    image: category.image ?? undefined,
+    approvedCount: listings.filter((listing) => listing.category === category.name).length,
+  }))
+})
 
 export async function getCategory(slug: string) {
-  return categories.find((c) => c.slug === slug) ?? null
+  return (await getCategories()).find((category) => category.slug === slug) ?? null
 }
 
 export async function getApprovedListings(slug: string) {
   const category = await getCategory(slug)
-  return mockListings.filter((l) => l.category === category?.name)
+  if (!category) return []
+
+  const { data } = await loadListings()
+  return data.filter((listing) => listing.category === category.name).map(toBrowseListing)
 }

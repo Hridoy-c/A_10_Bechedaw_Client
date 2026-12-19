@@ -1,7 +1,6 @@
 import Link from 'next/link'
 import { ChevronRight } from 'lucide-react'
 
-import { getRelatedListings } from '@/lib/data/listing-details'
 
 import ListingActions from './listing-actions'
 import ListingGallery from './listing-gallery'
@@ -11,10 +10,16 @@ import ListingSpecs from './listing-specs'
 import RelatedListings from './related-listings'
 import SellerCard from './seller-card'
 import { StatusBanner } from './listing-states'
-import type { ListingDetail } from './types'
 
-export default async function ListingDetailsView({ listing }: { listing: ListingDetail }) {
-  const related = await getRelatedListings(listing)
+import type { ListingDetail, RelatedListing } from './types'
+
+export default function ListingDetailsView({
+  listing,
+  related,
+}: {
+  listing: ListingDetail
+  related: RelatedListing[]
+}) {
   const available = listing.status === 'available'
 
   return (
@@ -49,7 +54,11 @@ export default async function ListingDetailsView({ listing }: { listing: Listing
           <div className="space-y-5">
             <section className="rounded-2xl border border-ink-100 bg-white p-5 shadow-sm sm:p-6">
               <ListingInfo listing={listing} />
-              <ListingActions title={listing.title} available={available} />
+              <ListingActions
+                listingId={listing.id}
+                title={listing.title}
+                available={available}
+              />
             </section>
             <SellerCard seller={listing.seller} />
           </div>

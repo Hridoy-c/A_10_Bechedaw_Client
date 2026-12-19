@@ -4,6 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Eye, Heart, MapPin } from "lucide-react";
 
+
 import { CATEGORY_META } from "./mockListings";
 import type { Listing } from "./types";
 import Link from "next/link";
@@ -14,32 +15,38 @@ const CONDITION_STYLES: Record<string, string> = {
   Used: "bg-ink-700 text-white",
   Refurbished: "bg-violet-600 text-white",
 };
-
+type ListingCardProps = {
+  listing: Listing
+  view?: string
+  /** Pass both to control the heart from outside (saved via the wishlist API). */
+  saved?: boolean
+  onToggleSaved?: () => void
+}
 export const formatPrice = (n: number) => `৳ ${n.toLocaleString("en-BD")}`;
 
-export default function ListingCard({
-  listing,
-  view = "grid",
-}: {
-  listing: Listing;
-  view?: string;
-}) {
-  const [saved, setSaved] = useState(false);
+export default function ListingCard({ listing, view = 'grid', saved: savedProp, onToggleSaved }: ListingCardProps) {
+  const [localSaved, setLocalSaved] = useState(false)
+  const saved = savedProp ?? localSaved
   const isList = view === "list";
   const meta = CATEGORY_META[listing.category as keyof typeof CATEGORY_META];
   const Icon = meta?.icon;
   const tint = meta?.tint ?? "bg-primary-50 text-primary-700";
 
   const toggleSaved = () => {
-    const next = !saved;
-    setSaved(next);
+    if (onToggleSaved) {
+      onToggleSaved()
+      return
+    }
+
+    const next = !localSaved
+    setLocalSaved(next)
 
     if (next) {
-      toast.success("Added to wishlist", { description: listing.title });
+      toast.success('Added to wishlist', { description: listing.title })
     } else {
-      toast.info("Removed from wishlist", { description: listing.title });
+      toast.info('Removed from wishlist', { description: listing.title })
     }
-  };
+  }
 
   return (
     <article
@@ -155,13 +162,15 @@ export default function ListingCard({
           }`}
         >
         
-          <Link
-            href={`/browse-listings/${listing.id}`}
-            className="inline-flex items-center gap-2"  
-          
-          >
-            <Eye className="h-4 w-4" aria-hidden /> View details
-          </Link>
+           <Link
+          href={`/browse-listings/${listing.id}`}
+          className={`mt-3 inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-primary-700 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 ${
+            isList ? 'w-full sm:w-auto sm:self-start' : 'w-full'
+          }`}
+        >
+          <Eye className="h-4 w-4" aria-hidden />
+          View details
+        </Link>
         </button>
       </div>
     </article>

@@ -9,6 +9,7 @@ import {
   ArrowLeftRightIcon,
   BadgeCheckIcon,
   ClipboardListIcon,
+  HeartIcon,
   LayoutDashboardIcon,
   ListChecksIcon,
   LogOutIcon,
@@ -65,6 +66,11 @@ export const menuItemsByRole: Record<Role, MenuItem[]> = {
       href: "/dashboard/buyer/orders",
       icon: ShoppingBagIcon,
     },
+    {
+      label: "My Wishlist",
+      href: "/dashboard/buyer/wishlist",
+      icon: HeartIcon,
+    },
     { label: "My Reviews", href: "/dashboard/buyer/reviews", icon: StarIcon },
     {
       label: "Become a Seller",
@@ -101,6 +107,7 @@ export const menuItemsByRole: Record<Role, MenuItem[]> = {
       href: "/dashboard/seller/purchases",
       icon: ShoppingCartIcon,
     },
+    { label: "My Wishlist", href: "/dashboard/seller/wishlist", icon: HeartIcon },
     {
       label: "Profile Settings",
       href: "/dashboard/seller/profile",
