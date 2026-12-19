@@ -6,12 +6,14 @@ import { Heart, MessageCircle, Share2, ShoppingBag } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useWishlist } from '@/hooks/use-wishlist'
 import { cn } from '@/lib/utils'
+import { useRouter } from 'next/navigation'
 
 type Props = { listingId: string; title: string; available: boolean }
 
 export default function ListingActions({ listingId, title, available }: Props) {
   const { isSaved, toggle } = useWishlist()
   const saved = isSaved(listingId)
+  const router = useRouter()
 
   const share = async () => {
     const url = window.location.href
@@ -34,7 +36,7 @@ export default function ListingActions({ listingId, title, available }: Props) {
         <Button
           type="button"
           disabled={!available}
-          onClick={() => toast.info('Checkout is coming soon.', { description: title })}
+          onClick={() => router.push(`/checkout/${listingId}`)}
           className="h-12 rounded-xl bg-primary-700 text-base font-semibold text-white hover:bg-primary-900"
         >
           <ShoppingBag className="h-5 w-5" aria-hidden />
