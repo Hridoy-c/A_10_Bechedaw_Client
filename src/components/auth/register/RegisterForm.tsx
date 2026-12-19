@@ -2,9 +2,12 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { AlertCircle, CheckCircle2, ShoppingBag, Store } from "lucide-react";
 import type { SocialProviderAvailability } from "@/lib/social-auth";
 import { authClient } from "@/lib/auth-client";
+import ImageUploadField from "@/components/dashboard/seller/image-upload-field";
+import { updateMyProfile } from "@/lib/api/profile";
 import { cn } from "@/lib/utils";
 import Field from "../Field";
 import SocialButtons from "../SocialButtons";
@@ -31,14 +34,13 @@ type RegisterValues = {
   name: string;
   email: string;
   password: string;
-  imageUrl: string;
+  image: string[];
 };
 
-type RegisterFieldName = "role" | "name" | "email" | "password" | "imageUrl";
+type RegisterFieldName = "role" | "name" | "email" | "password" | "image";
 type RegisterErrors = Partial<Record<RegisterFieldName, string>>;
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const IMAGE_URL_PATTERN = /^https?:\/\/\S+$/i;
 
 function validateRegister(values: RegisterValues): RegisterErrors {
   const errors: RegisterErrors = {};
@@ -65,11 +67,8 @@ function validateRegister(values: RegisterValues): RegisterErrors {
       "Use at least 6 characters with one uppercase and one lowercase letter.";
   }
 
-  const imageUrl = values.imageUrl.trim();
-  if (!imageUrl) {
-    errors.imageUrl = "Enter a profile image URL.";
-  } else if (!IMAGE_URL_PATTERN.test(imageUrl)) {
-    errors.imageUrl = "Enter a valid image URL starting with http:// or https://";
+  if (values.image.length === 0) {
+    errors.image = "Choose a profile image.";
   }
 
   if (!values.role) {
@@ -89,7 +88,7 @@ export default function RegisterForm({
     name: "",
     email: "",
     password: "",
-    imageUrl: "",
+    image: [],
   });
   const [touched, setTouched] = useState<Partial<Record<RegisterFieldName, boolean>>>({});
   const [submitted, setSubmitted] = useState(false);
@@ -102,7 +101,6 @@ export default function RegisterForm({
     values.password.length >= 6 &&
     /[A-Z]/.test(values.password) &&
     /[a-z]/.test(values.password);
-  const showImagePreview = IMAGE_URL_PATTERN.test(values.imageUrl.trim());
   const updateField = (field: RegisterFieldName, value: string) => {
     setFormError(null);
     setValues((prev) => ({ ...prev, [field]: value }));
@@ -123,7 +121,7 @@ export default function RegisterForm({
       name: true,
       email: true,
       password: true,
-      imageUrl: true,
+      image: true,
     });
 
     if (Object.keys(errors).length > 0) return;
@@ -136,7 +134,6 @@ export default function RegisterForm({
         name: values.name.trim(),
         email: values.email.trim(),
         password: values.password,
-        image: values.imageUrl.trim(),
         role: values.role,
       });
 
@@ -144,6 +141,14 @@ export default function RegisterForm({
         setFormError(error.message ?? "Could not create your account.");
         setPending(false);
         return;
+      }
+
+      try {
+        await updateMyProfile({ image: values.image[0] });
+      } catch {
+        toast.error(
+          "Account created, but the profile image could not be uploaded. You can add it in profile settings.",
+        );
       }
 
       router.push("/");
@@ -285,34 +290,19 @@ export default function RegisterForm({
           </span>
         </p>
 
-        <div className="space-y-1.5">
-          <Field
-            label="Profile image"
-            name="imageUrl"
-            type="url"
-            inputMode="url"
-            autoComplete="url"
-            placeholder="https://example.com/your-photo.jpg"
-            value={values.imageUrl}
-            onChange={(e) => updateField("imageUrl", e.target.value)}
-            onBlur={() => markTouched("imageUrl")}
-            hint="Paste a direct link to your profile photo."
-            error={visibleError("imageUrl")}
-          />
-          {showImagePreview && (
-            <div className="flex items-center gap-3 pt-1">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={values.imageUrl.trim()}
-                alt="Profile image preview"
-                className="h-12 w-12 rounded-full border border-ink-200 object-cover"
-              />
-              <span className="text-xs text-ink-500">
-                Preview of your profile photo.
-              </span>
-            </div>
-          )}
-        </div>
+        <ImageUploadField
+          label="Profile image"
+          value={values.image}
+          onChange={(image) => {
+            setFormError(null);
+            setValues((prev) => ({ ...prev, image }));
+            markTouched("image");
+          }}
+          max={1}
+          multiple={false}
+          hint="PNG, JPEG, WEBP or GIF · uploaded to Cloudinary after signup."
+          error={visibleError("image")}
+        />
 
         <button
           type="submit"

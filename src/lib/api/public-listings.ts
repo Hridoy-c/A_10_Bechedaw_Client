@@ -27,6 +27,26 @@ export type PublicListingDetail = PublicListingCard & {
   }
 }
 
+export type PublicListingParams = {
+  search?: string
+  category?: string // category slug
+  condition?: string // new | like-new | used | refurbished
+  minPrice?: string | number
+  maxPrice?: string | number
+  location?: string
+  sort?: string
+  page?: number
+  limit?: number
+}
+
+export type PublicListingsResponse = {
+  data: PublicListingCard[]
+  total: number
+  page: number
+  limit: number
+  totalPages: number
+}
+
 const CONDITION_LABELS: Record<string, string> = {
   new: 'New',
   'like-new': 'Like New',
@@ -36,8 +56,18 @@ const CONDITION_LABELS: Record<string, string> = {
 
 export const conditionLabel = (value: string) => CONDITION_LABELS[value] ?? value
 
-export function getPublicListings() {
-  return requestApp<{ data: PublicListingCard[]; total: number }>('/public/listings?limit=500')
+/** Search, filter, sort and pagination all happen on the API. */
+export function getPublicListings(params: PublicListingParams = {}) {
+  const qs = new URLSearchParams()
+  for (const [key, value] of Object.entries(params)) {
+    if (value === undefined || value === null) continue
+    const text = String(value).trim()
+    if (text) qs.set(key, text)
+  }
+  // কোনো limit না দিলে আগের মতো সব লিস্টিং আসবে (categories.ts এর count এর জন্য)
+  if (!qs.has('limit')) qs.set('limit', '500')
+
+  return requestApp<PublicListingsResponse>(`/public/listings?${qs}`)
 }
 
 export function getPublicListing(id: string) {

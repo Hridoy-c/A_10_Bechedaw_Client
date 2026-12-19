@@ -1,26 +1,25 @@
-import Link from 'next/link'
-import { ChevronRight } from 'lucide-react'
+import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 
+import ListingActions from "./listing-actions";
+import ListingGallery from "./listing-gallery";
+import ListingInfo from "./listing-info";
+import ListingReviews from "./listing-reviews";
+import ListingSpecs from "./listing-specs";
+import RelatedListings from "./related-listings";
+import SellerCard from "./seller-card";
+import { StatusBanner } from "./listing-states";
 
-import ListingActions from './listing-actions'
-import ListingGallery from './listing-gallery'
-import ListingInfo from './listing-info'
-import ListingReviews from './listing-reviews'
-import ListingSpecs from './listing-specs'
-import RelatedListings from './related-listings'
-import SellerCard from './seller-card'
-import { StatusBanner } from './listing-states'
-
-import type { ListingDetail, RelatedListing } from './types'
+import type { ListingDetail, RelatedListing } from "./types";
 
 export default function ListingDetailsView({
   listing,
   related,
 }: {
-  listing: ListingDetail
-  related: RelatedListing[]
+  listing: ListingDetail;
+  related: RelatedListing[];
 }) {
-  const available = listing.status === 'available'
+  const available = listing.status === "available";
 
   return (
     <main className="bg-ink-50/60">
@@ -28,14 +27,21 @@ export default function ListingDetailsView({
         <nav aria-label="Breadcrumb">
           <ol className="flex flex-wrap items-center gap-1.5 text-sm text-ink-500">
             <li>
-              <Link href="/" className="hover:text-primary-700">Home</Link>
+              <Link href="/" className="hover:text-primary-700">
+                Home
+              </Link>
             </li>
             <ChevronRight className="h-3.5 w-3.5" aria-hidden />
             <li>
-              <Link href="/browse-listings" className="hover:text-primary-700">Browse listings</Link>
+              <Link href="/browse-listings" className="hover:text-primary-700">
+                Browse listings
+              </Link>
             </li>
             <ChevronRight className="h-3.5 w-3.5" aria-hidden />
-            <li className="max-w-[16rem] truncate font-medium text-ink-900" aria-current="page">
+            <li
+              className="max-w-[16rem] truncate font-medium text-ink-900"
+              aria-current="page"
+            >
               {listing.title}
             </li>
           </ol>
@@ -69,10 +75,15 @@ export default function ListingDetailsView({
             className="rounded-2xl border border-ink-100 bg-white p-5 shadow-sm sm:p-6"
             aria-labelledby="description-heading"
           >
-            <h2 id="description-heading" className="font-heading text-lg font-semibold text-ink-900">
+            <h2
+              id="description-heading"
+              className="font-heading text-lg font-semibold text-ink-900"
+            >
               About this item
             </h2>
-            <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-ink-700">{listing.description}</p>
+            <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-ink-700">
+              {listing.description}
+            </p>
           </section>
 
           <ListingSpecs specs={listing.specs} />
@@ -83,5 +94,5 @@ export default function ListingDetailsView({
         <RelatedListings items={related} category={listing.category} />
       </div>
     </main>
-  )
+  );
 }

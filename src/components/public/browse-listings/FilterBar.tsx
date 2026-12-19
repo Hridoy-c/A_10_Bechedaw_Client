@@ -4,8 +4,9 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import { ChevronDown, MapPin, Search, SlidersHorizontal, X } from 'lucide-react'
 
-import { CATEGORIES, CONDITIONS, SORT_OPTIONS } from './mockListings'
 import type { Filters, SetFilter } from './types'
+import { SORT_OPTIONS } from './mockListings'
+import { CONDITION_OPTIONS } from './filter-options'
 
 const control =
   'h-10 w-full rounded-xl border border-ink-200 bg-white px-3 text-sm text-ink-900 shadow-sm placeholder:text-ink-400 transition focus:border-primary-600 focus:outline-none focus:ring-3 focus:ring-primary-200/60'
@@ -42,6 +43,7 @@ function Field({ label, htmlFor, className = '', children }: FieldProps) {
     </div>
   )
 }
+
 
 function SelectField({ id, label, value, onChange, options, className }: SelectProps) {
   return (
@@ -151,11 +153,15 @@ type FilterBarProps = {
   setFilter: SetFilter
   onClear: () => void
   activeCount: number
+  categories: { slug: string; name: string }[]
 }
 
-export default function FilterBar({ filters, setFilter, onClear, activeCount }: FilterBarProps) {
+export default function FilterBar({ filters, setFilter, onClear, activeCount, categories }: FilterBarProps) {
   const [open, setOpen] = useState(false)
-
+  const categoryOptions = [
+    { value: '', label: 'All Categories' },
+    ...categories.map((c) => ({ value: c.slug, label: c.name })),
+  ]
   useEffect(() => {
     if (!open) return
 
@@ -193,7 +199,7 @@ export default function FilterBar({ filters, setFilter, onClear, activeCount }: 
             label="Category"
             value={filters.category}
             onChange={(v) => setFilter('category', v)}
-            options={['All Categories', ...CATEGORIES]}
+            options={categoryOptions}
             className="col-span-2"
           />
           <SelectField
@@ -201,7 +207,7 @@ export default function FilterBar({ filters, setFilter, onClear, activeCount }: 
             label="Condition"
             value={filters.condition}
             onChange={(v) => setFilter('condition', v)}
-            options={['All', ...CONDITIONS]}
+            options={CONDITION_OPTIONS}
             className="col-span-2"
           />
           <SelectField
@@ -277,14 +283,14 @@ export default function FilterBar({ filters, setFilter, onClear, activeCount }: 
                 label="Category"
                 value={filters.category}
                 onChange={(v) => setFilter('category', v)}
-                options={['All Categories', ...CATEGORIES]}
+                options={categoryOptions}
               />
               <SelectField
                 id="condition-mobile"
                 label="Condition"
                 value={filters.condition}
                 onChange={(v) => setFilter('condition', v)}
-                options={['All', ...CONDITIONS]}
+                options={CONDITION_OPTIONS}
               />
               <PriceFields idPrefix="price-mobile" filters={filters} setFilter={setFilter} />
               <LocationField id="location-mobile" filters={filters} setFilter={setFilter} />

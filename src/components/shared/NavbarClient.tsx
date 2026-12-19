@@ -35,7 +35,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { authClient } from "@/lib/auth-client";
-import { toDashboardRole } from "@/lib/dashboard-role";
+import { toDashboardRole, type DashboardRole } from "@/lib/dashboard-role";
 import { cn } from "@/lib/utils";
 import { clearAuthToken } from "@/lib/api/client";
 
@@ -56,6 +56,13 @@ const NAV_LINKS = [
 
 type UserLink = { href: string; label: string; icon: LucideIcon };
 
+// প্রতিটি রোলের Profile Settings পেজ আলাদা রুটে আছে
+const PROFILE_HREF: Record<DashboardRole, string> = {
+  admin: "/dashboard/admin/profile",
+  seller: "/dashboard/seller/profile",
+  buyer: "/dashboard/buyer/settings",
+};
+
 function getUserLinks(user: NavUser): UserLink[] {
   const dashboardRole = toDashboardRole(user.role);
   if (!dashboardRole) return [];
@@ -73,16 +80,21 @@ function getUserLinks(user: NavUser): UserLink[] {
           },
         ]
       : []),
+    // অ্যাডমিনের কোনো অর্ডার নেই, তাই তার মেনুতে দেখানো হয় না
+    ...(dashboardRole === "admin"
+      ? []
+      : [
+          {
+            href:
+              dashboardRole === "seller"
+                ? "/dashboard/seller/purchases"
+                : "/dashboard/buyer/orders",
+            label: "My Orders",
+            icon: ShoppingBag,
+          },
+        ]),
     {
-      href:
-        dashboardRole === "seller"
-          ? "/dashboard/seller/purchases"
-          : "/dashboard/buyer/orders",
-      label: "My Orders",
-      icon: ShoppingBag,
-    },
-    {
-      href: dashboardRole === "seller" ? "/dashboard/seller/profile" : `${base}/settings`,
+      href: PROFILE_HREF[dashboardRole],
       label: "Profile Settings",
       icon: Settings,
     },
@@ -104,17 +116,17 @@ function useLogout() {
   const [pending, setPending] = useState(false);
 
   const logout = async () => {
-  if (pending) return;
-  setPending(true);
-  try {
-    await authClient.signOut();
-    clearAuthToken();
-    router.push("/");
-    router.refresh();
-  } finally {
-    setPending(false);
-  }
-};
+    if (pending) return;
+    setPending(true);
+    try {
+      await authClient.signOut();
+      clearAuthToken();
+      router.push("/");
+      router.refresh();
+    } finally {
+      setPending(false);
+    }
+  };
 
   return { logout, pending };
 }
@@ -164,7 +176,11 @@ export function SearchBar({ onDone }: { onDone?: () => void }) {
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const value = query.trim();
-    router.push(value ? `/listings?search=${encodeURIComponent(value)}` : "/listings");
+    router.push(
+      value
+        ? `/browse-listings?search=${encodeURIComponent(value)}`
+        : "/browse-listings",
+    );
     onDone?.();
   };
 

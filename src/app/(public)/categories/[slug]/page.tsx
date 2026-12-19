@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import ListingCard from '@/components/public/browse-listings/ListingCard'
+import CategoryListings from '@/components/public/categories/CategoryListings'
 import Hero from '@/components/public/categories/Hero'
 import { getApprovedListings, getCategory } from '@/lib/categories'
 
@@ -16,13 +16,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
         <Link href="/categories" className="mb-6 inline-block text-sm font-semibold text-[#167D76] hover:underline">
           All categories
         </Link>
-        {listings.length ? (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {listings.map((l) => <ListingCard key={l.id} listing={l} />)}
-          </div>
-        ) : (
-          <p className="py-20 text-center text-slate-500">No approved products in this category yet.</p>
-        )}
+        <CategoryListings slug={slug} initial={listings} />
       </div>
     </main>
   )

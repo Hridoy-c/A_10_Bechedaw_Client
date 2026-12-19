@@ -13,6 +13,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
+import ImageUploadField from '@/components/dashboard/seller/image-upload-field'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -29,7 +30,7 @@ import {
 const emptyForm = {
   name: '',
   description: '',
-  image: '',
+  image: [] as string[],
 }
 
 const errorMessage = (error: unknown, fallback: string) =>
@@ -80,7 +81,7 @@ export default function ManageCategories() {
       const payload = {
         name: form.name.trim(),
         description: form.description.trim(),
-        image: form.image.trim(),
+        image: form.image[0] ?? '',
       }
 
       if (editingId) {
@@ -105,7 +106,7 @@ export default function ManageCategories() {
     setForm({
       name: category.name,
       description: category.description ?? '',
-      image: category.image ?? '',
+      image: category.image ? [category.image] : [],
     })
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
@@ -208,23 +209,14 @@ export default function ManageCategories() {
             />
           </div>
 
-          <div>
-            <label
-              htmlFor="category-image"
-              className="mb-1.5 block text-sm font-medium"
-            >
-              Image URL
-            </label>
-            <Input
-              id="category-image"
-              type="url"
-              value={form.image}
-              onChange={(e) =>
-                setForm((prev) => ({ ...prev, image: e.target.value }))
-              }
-              placeholder="https://example.com/image.jpg"
-            />
-          </div>
+          <ImageUploadField
+            label="Category image"
+            value={form.image}
+            onChange={(image) => setForm((prev) => ({ ...prev, image }))}
+            max={1}
+            multiple={false}
+            hint="PNG, JPEG, WEBP or GIF · uploaded to Cloudinary on save."
+          />
 
           <div className="flex flex-wrap gap-2">
             <Button

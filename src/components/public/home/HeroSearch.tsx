@@ -1,24 +1,31 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { getActiveCategories } from "@/lib/api/categories";
 
-const CATEGORIES = [
-  { value: "", label: "All categories" },
-  { value: "phones", label: "Phones" },
-  { value: "furniture", label: "Furniture" },
-  { value: "bikes", label: "Bikes" },
-  { value: "laptops", label: "Laptops" },
-  { value: "appliances", label: "Appliances" },
-];
+type CategoryOption = { slug: string; name: string };
 
 export default function HeroSearch() {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
+  const [categories, setCategories] = useState<CategoryOption[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    getActiveCategories()
+      .then((result) => {
+        if (!cancelled) setCategories(result.data.map(({ slug, name }) => ({ slug, name })));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -58,9 +65,10 @@ export default function HeroSearch() {
         aria-label="Category"
         className="w-full sm:w-44 [&>select]:h-11 [&>select]:rounded-xl [&>select]:border-ink-200 sm:[&>select]:border-0 [&>select]:px-3 [&>select]:text-sm [&>select]:font-medium [&>select]:text-ink-700"
       >
-        {CATEGORIES.map((c) => (
-          <NativeSelectOption key={c.value} value={c.value}>
-            {c.label}
+        <NativeSelectOption value="">All categories</NativeSelectOption>
+        {categories.map((c) => (
+          <NativeSelectOption key={c.slug} value={c.slug}>
+            {c.name}
           </NativeSelectOption>
         ))}
       </NativeSelect>

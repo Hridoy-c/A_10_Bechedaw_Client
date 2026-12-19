@@ -67,8 +67,13 @@ function CategoryCard({ category }: { category: Category }) {
 
 export default function CategoryGrid({ categories }: { categories: Category[] }) {
   const [query, setQuery] = useState('')
-  const shown = categories.filter((category) =>
-    category.name.toLowerCase().includes(query.trim().toLowerCase()),
+
+  // নাম আর বর্ণনা, দুটো দিয়েই সার্চ হয়
+  const term = query.trim().toLowerCase()
+  const shown = categories.filter(
+    (category) =>
+      category.name.toLowerCase().includes(term) ||
+      (category.description ?? '').toLowerCase().includes(term),
   )
 
   if (!categories.length) {
