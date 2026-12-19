@@ -8,6 +8,7 @@ import {
   EllipsisIcon,
   EyeIcon,
   PackageIcon,
+  RotateCcwIcon,
   TrendingUpIcon,
   UserCheckIcon,
   XIcon,
@@ -39,6 +40,7 @@ export default function SellerActionsMenu({
   onSuspend,
   onBan,
   onReactivate,
+  onReconsider,
 }: Props) {
   const { status } = seller
 
@@ -96,12 +98,26 @@ export default function SellerActionsMenu({
           </>
         )}
 
+        {status === 'rejected' && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={() => onReview(seller)}>
+              <ClipboardCheckIcon className="h-4 w-4" />
+              View Reason
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => onReconsider(seller)}>
+              <RotateCcwIcon className="h-4 w-4" />
+              Reconsider Application
+            </DropdownMenuItem>
+          </>
+        )}
+
         {(status === 'suspended' || status === 'banned') && (
           <>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={() => onReactivate(seller)}>
               <UserCheckIcon className="h-4 w-4" />
-              {status === 'banned' ? 'Unban Seller' : 'Reactivate Seller'}
+              {status === 'banned' ? 'Unban Seller' : 'Unsuspend Seller'}
             </DropdownMenuItem>
           </>
         )}

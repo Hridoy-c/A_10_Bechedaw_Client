@@ -8,6 +8,7 @@ import { clearAuthToken } from "@/lib/api/client";
 import {
   ArrowLeftRightIcon,
   BadgeCheckIcon,
+  ClipboardCheckIcon,
   ClipboardListIcon,
   HeartIcon,
   LayoutDashboardIcon,
@@ -74,7 +75,7 @@ export const menuItemsByRole: Record<Role, MenuItem[]> = {
     { label: "My Reviews", href: "/dashboard/buyer/reviews", icon: StarIcon },
     {
       label: "Become a Seller",
-      href: "/dashboard/buyer/become-seller",
+      href: "/register",
       icon: StoreIcon,
     },
     {
@@ -186,7 +187,19 @@ const DashboardSidebar = ({
   const [logoutError, setLogoutError] = useState<string | null>(null);
 
   const initial = user.name.trim().charAt(0).toUpperCase() || "?";
-  const items = menuItemsByRole[role];
+  const approvedSeller =
+    user.sellerStatus === "approved" && !user.sellerSuspended && !user.banned;
+  const items =
+    role === "seller" && !approvedSeller
+      ? [
+          {
+            label: "Application Status",
+            href: "/dashboard/seller/application-status",
+            icon: ClipboardCheckIcon,
+            exact: true,
+          },
+        ]
+      : menuItemsByRole[role];
 
   const isActive = (item: MenuItem) =>
     item.exact

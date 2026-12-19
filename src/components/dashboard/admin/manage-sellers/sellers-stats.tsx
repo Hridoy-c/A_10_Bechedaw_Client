@@ -3,16 +3,14 @@ import { BadgeCheckIcon, CircleXIcon, ClockIcon, StoreIcon } from 'lucide-react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 
-import type { Seller, SellerDisplayStatus } from './types'
+import type { SellerStats } from '@/lib/api/sellers'
 
-export default function SellersStats({ sellers, loading }: { sellers: Seller[]; loading: boolean }) {
-  const count = (status: SellerDisplayStatus) => sellers.filter((s) => s.status === status).length
-
+export default function SellersStats({ stats, loading }: { stats: SellerStats | null; loading: boolean }) {
   const cards = [
-    { label: 'Total Sellers', value: sellers.length, icon: StoreIcon, tone: 'bg-[#167D76]/10 text-[#167D76]' },
-    { label: 'Pending Applications', value: count('pending'), icon: ClockIcon, tone: 'bg-amber-50 text-amber-600' },
-    { label: 'Approved Sellers', value: count('approved'), icon: BadgeCheckIcon, tone: 'bg-emerald-50 text-emerald-600' },
-    { label: 'Rejected Sellers', value: count('rejected'), icon: CircleXIcon, tone: 'bg-rose-50 text-rose-600' },
+    { label: 'Total Sellers', value: stats?.total ?? 0, icon: StoreIcon, tone: 'bg-[#167D76]/10 text-[#167D76]' },
+    { label: 'Pending Applications', value: stats?.pending ?? 0, icon: ClockIcon, tone: 'bg-amber-50 text-amber-600' },
+    { label: 'Approved Sellers', value: stats?.approved ?? 0, icon: BadgeCheckIcon, tone: 'bg-emerald-50 text-emerald-600' },
+    { label: 'Rejected Sellers', value: stats?.rejected ?? 0, icon: CircleXIcon, tone: 'bg-rose-50 text-rose-600' },
   ]
 
   return (

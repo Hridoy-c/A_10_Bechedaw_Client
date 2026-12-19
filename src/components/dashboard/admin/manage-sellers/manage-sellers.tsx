@@ -1,9 +1,11 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { CircleAlertIcon, SearchIcon } from 'lucide-react'
+
+import type { SellerQuery } from '@/lib/api/sellers'
 
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -34,16 +36,29 @@ const successMessage = (action: SellerAction, name: string) =>
     suspend: `${name} has been suspended.`,
     ban: `${name} has been banned.`,
     reactivate: `${name} has been reactivated.`,
+    unsuspend: `${name} has been unsuspended.`,
     unban: `${name} has been unbanned.`,
+    reconsider: `${name}'s application is pending review again.`,
   })[action]
 
 export default function ManageSellers() {
   const router = useRouter()
-  const { sellers, loading, error, reload, runAction } = useSellers()
-
   const [search, setSearch] = useState('')
   const [filters, setFilters] = useState<SellerFilters>(DEFAULT_FILTERS)
   const [page, setPage] = useState(1)
+
+  const query: SellerQuery = {
+    search: search.trim() || undefined,
+    status:
+      filters.status === 'All'
+        ? 'All'
+        : (filters.status.toLowerCase() as NonNullable<SellerQuery['status']>),
+    joinedFrom: filters.joinedFrom || undefined,
+    joinedTo: filters.joinedTo || undefined,
+    page,
+    limit: PAGE_SIZE,
+  }
+  const { sellers, stats, total, totalPages, loading, error, reload, runAction } = useSellers(query)
 
   const [detailsId, setDetailsId] = useState<string | null>(null)
   const [detailsOpen, setDetailsOpen] = useState(false)
@@ -58,28 +73,7 @@ export default function ManageSellers() {
 
   /* ------------------------------ filtering ------------------------------ */
 
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase()
-    const from = filters.joinedFrom ? new Date(`${filters.joinedFrom}T00:00:00`).getTime() : null
-    const to = filters.joinedTo ? new Date(`${filters.joinedTo}T23:59:59.999`).getTime() : null
-
-    return sellers
-      .filter((s) => {
-        if (q && !s.name.toLowerCase().includes(q) && !s.email.toLowerCase().includes(q)) return false
-        if (filters.status !== 'All' && s.status !== filters.status.toLowerCase()) return false
-        const joined = new Date(s.createdAt).getTime()
-        if (from !== null && joined < from) return false
-        if (to !== null && joined > to) return false
-        return true
-      })
-      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-  }, [sellers, search, filters])
-
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
-  const currentPage = Math.min(page, totalPages)
-  const pageRows = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
-
-  const pendingCount = sellers.filter((s) => s.status === 'pending').length
+  const pendingCount = stats?.pending ?? 0
   const hasActiveFilters =
     search.trim() !== '' ||
     (Object.keys(DEFAULT_FILTERS) as (keyof SellerFilters)[]).some((k) => filters[k] !== DEFAULT_FILTERS[k])
@@ -147,7 +141,8 @@ export default function ManageSellers() {
     onViewSales: (s) => router.push(`/dashboard/admin/orders?sellerId=${s.id}`),
     onSuspend: (s) => askConfirm(s, 'suspend'),
     onBan: (s) => askConfirm(s, 'ban'),
-    onReactivate: (s) => askConfirm(s, s.status === 'banned' ? 'unban' : 'reactivate'),
+    onReactivate: (s) => askConfirm(s, s.status === 'banned' ? 'unban' : 'unsuspend'),
+    onReconsider: (s) => askConfirm(s, 'reconsider'),
   }
 
   /* -------------------------------- render ------------------------------- */
@@ -160,7 +155,7 @@ export default function ManageSellers() {
           <div className="flex flex-wrap items-center gap-3">
             <h2 className="text-2xl font-semibold tracking-tight text-[#0F1F2E]">Manage Sellers</h2>
             <Badge variant="secondary" className="font-medium">
-              {loading ? 'Loading...' : `${sellers.length.toLocaleString()} total sellers`}
+              {loading ? 'Loading...' : `${total.toLocaleString()} total sellers`}
             </Badge>
             {!loading && !error && pendingCount > 0 && (
               <Badge variant="outline" className="border-amber-200 bg-amber-50 font-medium text-amber-700">
@@ -184,7 +179,7 @@ export default function ManageSellers() {
         </div>
       </header>
 
-      <SellersStats sellers={sellers} loading={loading} />
+      <SellersStats stats={stats} loading={loading} />
 
       <SellersFilters filters={filters} onChange={changeFilters} onReset={resetFilters} canReset={hasActiveFilters} />
 
@@ -201,16 +196,16 @@ export default function ManageSellers() {
               Try again
             </Button>
           </div>
-        ) : !loading && filtered.length === 0 ? (
-          <SellersEmptyState filtered={sellers.length > 0} onReset={resetFilters} />
+        ) : !loading && sellers.length === 0 ? (
+          <SellersEmptyState filtered={hasActiveFilters} onReset={resetFilters} />
         ) : (
           <>
-            <SellersTable sellers={pageRows} loading={loading} actions={actions} />
+            <SellersTable sellers={sellers} loading={loading} actions={actions} />
             {!loading && (
               <UsersPagination
-                page={currentPage}
+                page={page}
                 pageSize={PAGE_SIZE}
-                total={filtered.length}
+                total={total}
                 onChange={setPage}
                 label="sellers"
               />

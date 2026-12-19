@@ -44,6 +44,20 @@ export const auth = betterAuth({
         defaultValue: "none",
         input: false,
       },
+      // Moderation flags are written by the API only; the session needs them
+      // so server-rendered dashboard guards match the API's seller checks.
+      sellerSuspended: {
+        type: "boolean",
+        required: false,
+        defaultValue: false,
+        input: false,
+      },
+      banned: {
+        type: "boolean",
+        required: false,
+        defaultValue: false,
+        input: false,
+      },
     },
   },
   databaseHooks: {

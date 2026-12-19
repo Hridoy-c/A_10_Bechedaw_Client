@@ -8,7 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { formatCurrency, formatDate, UserAvatar } from '../manage-users/user-ui'
 import { DocumentList, SellerInfo, SellerStatusBadge } from './seller-ui'
 import type { Seller } from './types'
-import { useSellerDetails } from './use-sellers'
+import { useSellerApplication, useSellerDetails } from './use-sellers'
 
 interface Props {
   seller: Seller | null
@@ -42,6 +42,11 @@ function ListSkeleton() {
 
 export default function SellerDetailsDialog({ seller, open, onOpenChange, onViewListings, onViewSales }: Props) {
   const { details, loading, error } = useSellerDetails(seller?.id ?? null, open)
+  const {
+    application,
+    loading: applicationLoading,
+    error: applicationError,
+  } = useSellerApplication(seller?.id ?? null, open)
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -65,7 +70,15 @@ export default function SellerDetailsDialog({ seller, open, onOpenChange, onView
 
             <section aria-label="Verification documents" className="space-y-3">
               <h3 className="text-sm font-semibold text-[#0F1F2E]">Verification documents</h3>
-              <DocumentList documents={seller.documents} />
+              {applicationLoading ? (
+                <p className="text-sm text-slate-500">Loading secure document links...</p>
+              ) : applicationError ? (
+                <p className="rounded-lg bg-rose-50 px-4 py-3 text-sm text-rose-700">
+                  {applicationError}
+                </p>
+              ) : (
+                <DocumentList documents={application?.documents ?? seller.documents} />
+              )}
             </section>
 
             <section aria-label="Seller activity" className="space-y-3">

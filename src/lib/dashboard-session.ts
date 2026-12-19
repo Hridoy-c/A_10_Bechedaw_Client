@@ -59,8 +59,23 @@ export async function requireApprovedSeller() {
   const { sellerStatus, sellerSuspended, banned } = session.user;
 
   if (sellerStatus !== "approved" || sellerSuspended || banned) {
-    redirect("/unauthorized");
+    redirect("/dashboard/seller/application-status");
   }
 
+  return session;
+}
+
+/**
+ * The application-status page is also reachable by a rejected buyer whose role
+ * was returned to `user`, and by suspended/banned sellers. It must not require
+ * an approved seller role, but users with no application go to their dashboard.
+ */
+export async function requireSellerApplicationViewer() {
+  const session = await getDashboardSession();
+  const { sellerStatus, sellerSuspended, banned } = session.user;
+  const hasApplication =
+    (sellerStatus && sellerStatus !== "none") || sellerSuspended || banned;
+
+  if (!hasApplication) redirect(`/dashboard/${session.role}`);
   return session;
 }

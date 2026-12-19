@@ -29,17 +29,13 @@ export default function Field({
   const describedBy = [errorId, hintId].filter(Boolean).join(" ") || undefined;
 
   return (
-    <div className="space-y-1.5">
-      <div className="flex items-center justify-between gap-2">
-        <label htmlFor={id} className="block text-sm font-semibold text-ink-800">
-          {label}
-          {!required && (
-            <span className="ml-1.5 text-xs font-normal text-ink-500">
-              (optional)
-            </span>
-          )}
-        </label>
-      </div>
+    <div className="min-w-0 space-y-1">
+      <label htmlFor={id} className="block text-[13px] font-semibold text-ink-800">
+        {label}
+        {!required && (
+          <span className="ml-1.5 text-xs font-normal text-ink-500">(optional)</span>
+        )}
+      </label>
 
       <div className="relative">
         <Input
@@ -49,10 +45,10 @@ export default function Field({
           aria-invalid={Boolean(error)}
           aria-describedby={describedBy}
           className={cn(
-            "h-11 rounded-xl border-ink-200 bg-white px-3.5 text-base text-ink-900 placeholder:text-ink-400 transition-colors focus-visible:border-primary-700 focus-visible:ring-3 focus-visible:ring-primary-700/15 sm:text-sm",
+            "h-10 rounded-xl border-ink-200 bg-white px-3.5 text-sm text-ink-900 shadow-xs placeholder:text-ink-400 transition-colors focus-visible:border-primary-700 focus-visible:ring-3 focus-visible:ring-primary-700/15",
             error &&
               "border-red-500 focus-visible:border-red-600 focus-visible:ring-red-600/15",
-            isPassword && "pr-11",
+            isPassword && "pr-10",
             className,
           )}
           {...props}
@@ -64,7 +60,7 @@ export default function Field({
             onClick={() => setShowPassword((prev) => !prev)}
             aria-label={showPassword ? "Hide password" : "Show password"}
             aria-pressed={showPassword}
-            className="absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-ink-500 transition-colors hover:bg-ink-50 hover:text-ink-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary-700"
+            className="absolute right-1 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-ink-500 transition-colors hover:bg-ink-50 hover:text-ink-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary-700"
           >
             {showPassword ? (
               <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -79,15 +75,15 @@ export default function Field({
         <p
           id={errorId}
           role="alert"
-          className="flex items-start gap-1.5 text-xs font-medium text-red-700"
+          className="flex items-start gap-1 text-xs font-medium leading-tight text-red-700"
         >
-          <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <AlertCircle className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span>{error}</span>
         </p>
       )}
 
       {hint && !error && (
-        <p id={hintId} className="text-xs text-ink-500">
+        <p id={hintId} className="text-xs leading-tight text-ink-500">
           {hint}
         </p>
       )}

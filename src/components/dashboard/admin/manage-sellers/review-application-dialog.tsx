@@ -6,6 +6,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { UserAvatar } from '../manage-users/user-ui'
 import { DocumentList, SellerInfo } from './seller-ui'
 import type { Seller } from './types'
+import { useSellerApplication } from './use-sellers'
 
 interface Props {
   seller: Seller | null
@@ -16,6 +17,9 @@ interface Props {
 }
 
 export default function ReviewApplicationDialog({ seller, open, onOpenChange, onApprove, onReject }: Props) {
+  const { application, loading, error } = useSellerApplication(seller?.id ?? null, open)
+  const documents = application?.documents ?? seller?.documents ?? []
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
@@ -37,7 +41,13 @@ export default function ReviewApplicationDialog({ seller, open, onOpenChange, on
 
             <section aria-label="Verification documents" className="space-y-3">
               <h3 className="text-sm font-semibold text-[#0F1F2E]">Verification documents</h3>
-              <DocumentList documents={seller.documents} />
+              {loading ? (
+                <p className="text-sm text-slate-500">Loading secure document links...</p>
+              ) : error ? (
+                <p className="rounded-lg bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</p>
+              ) : (
+                <DocumentList documents={documents} />
+              )}
             </section>
 
             {seller.status === 'pending' ? (

@@ -5,7 +5,7 @@ import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
 
 import { formatDate } from '../manage-users/user-ui'
-import type { Seller, SellerDisplayStatus } from './types'
+import type { Seller, SellerDisplayStatus, SellerDocument } from './types'
 
 const statusStyles: Record<SellerDisplayStatus, { badge: string; dot: string }> = {
   pending: { badge: 'border-amber-200 bg-amber-50 text-amber-700', dot: 'bg-amber-500' },
@@ -70,11 +70,13 @@ export function SellerInfo({ seller }: { seller: Seller }) {
   )
 }
 
-const isHttpUrl = (url: string) => /^https?:\/\//i.test(url)
-const isImageUrl = (url: string) => /\.(png|jpe?g|webp|gif|avif)(\?.*)?$/i.test(url)
+const formatBytes = (bytes: number) =>
+  bytes >= 1024 * 1024
+    ? `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+    : `${Math.max(1, Math.round(bytes / 1024))} KB`
 
-export function DocumentList({ documents }: { documents: string[] }) {
-  if (documents.length === 0) {
+export function DocumentList({ documents }: { documents: SellerDocument[] }) {
+  if (!documents?.length) {
     return (
       <div className="flex flex-col items-center rounded-xl border border-dashed border-slate-300 py-6 text-center">
         <FileTextIcon className="h-6 w-6 text-slate-400" aria-hidden />
@@ -86,35 +88,42 @@ export function DocumentList({ documents }: { documents: string[] }) {
 
   return (
     <ul className="grid gap-3 sm:grid-cols-2">
-      {documents.map((url, i) => {
-        const label = `Document ${i + 1}`
-        if (!isHttpUrl(url)) {
-          return (
-            <li key={`${url}-${i}`} className="rounded-xl border border-slate-200 px-4 py-3 text-sm text-slate-500">
-              {label}: unsupported link
-            </li>
-          )
-        }
-        return (
-          <li key={`${url}-${i}`} className="overflow-hidden rounded-xl border border-slate-200">
-            {isImageUrl(url) && (
-              <a href={url} target="_blank" rel="noopener noreferrer">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={url} alt={label} className="h-40 w-full bg-slate-50 object-cover" />
-              </a>
-            )}
+      {documents.map((document, index) => (
+        <li
+          key={`${document.name}-${index}`}
+          className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 px-4 py-3"
+        >
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
+              <FileTextIcon className="h-4 w-4" aria-hidden />
+            </span>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-medium text-[#0F1F2E]">{document.name}</p>
+              <p className="text-xs text-slate-500">
+                {[document.format?.toUpperCase(), document.bytes ? formatBytes(document.bytes) : null]
+                  .filter(Boolean)
+                  .join(' · ') || 'Secure document'}
+              </p>
+            </div>
+          </div>
+
+          {document.downloadUrl ? (
             <a
-              href={url}
+              href={document.downloadUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-between gap-2 px-4 py-3 text-sm font-medium text-[#167D76] hover:bg-slate-50"
+              className="flex shrink-0 items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold text-[#167D76] hover:bg-slate-50"
             >
-              {label}
-              <ExternalLinkIcon className="h-4 w-4" aria-hidden />
+              View
+              <ExternalLinkIcon className="h-3.5 w-3.5" aria-hidden />
             </a>
-          </li>
-        )
-      })}
+          ) : (
+            <Badge variant="secondary" className="shrink-0 text-xs">
+              Secured
+            </Badge>
+          )}
+        </li>
+      ))}
     </ul>
   )
 }

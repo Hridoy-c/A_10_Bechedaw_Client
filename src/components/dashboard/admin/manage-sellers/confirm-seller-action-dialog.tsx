@@ -60,6 +60,21 @@ const COPY: Record<SellerAction, Copy> = {
     busy: 'Reactivating...',
     destructive: false,
   },
+  unsuspend: {
+    title: 'Unsuspend this seller?',
+    description: (name) => `${name} will regain access to seller tools and can list items again.`,
+    confirm: 'Unsuspend Seller',
+    busy: 'Unsuspending...',
+    destructive: false,
+  },
+  reconsider: {
+    title: 'Reconsider this application?',
+    description: (name) =>
+      `${name}'s application will return to pending so it can be reviewed again.`,
+    confirm: 'Reconsider Application',
+    busy: 'Reconsidering...',
+    destructive: false,
+  },
   unban: {
     title: 'Unban this seller?',
     description: (name) => `${name} will regain access to their account and can sell on Bechedaw again.`,

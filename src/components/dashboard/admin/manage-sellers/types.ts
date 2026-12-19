@@ -1,7 +1,23 @@
 export type SellerStatus = 'pending' | 'approved' | 'rejected'
 // What the admin sees: suspended / banned override the application status.
 export type SellerDisplayStatus = SellerStatus | 'suspended' | 'banned'
-export type SellerAction = 'approve' | 'reject' | 'suspend' | 'reactivate' | 'ban' | 'unban'
+export type SellerAction =
+  | 'approve'
+  | 'reject'
+  | 'suspend'
+  | 'reactivate'
+  | 'unsuspend'
+  | 'ban'
+  | 'unban'
+  | 'reconsider'
+
+export type SellerDocument = {
+  name: string
+  format: string | null
+  bytes: number
+  uploadedAt: string | null
+  downloadUrl?: string
+}
 
 /* ----------------------------- API response shapes ----------------------------- */
 
@@ -15,7 +31,7 @@ export interface SellerDto {
   businessName: string | null
   businessDescription: string | null
   nidNumber: string | null
-  documents: string[]
+  documents: SellerDocument[]
   sellerStatus: SellerStatus
   banned: boolean
   suspended: boolean
@@ -48,6 +64,29 @@ export interface SellerDetailsDto {
   sales: SellerSale[]
 }
 
+export interface SellerApplicationDto {
+  id: string
+  sellerId: string
+  applicant: {
+    name: string
+    email: string
+    phone: string | null
+    image: string | null
+  }
+  businessName: string | null
+  businessDescription: string | null
+  nidNumber: string | null
+  address: string | null
+  nidOrDocument: SellerDocument[]
+  documents: SellerDocument[]
+  status: SellerDisplayStatus
+  rejectionReason: string | null
+  reviewedBy: string | null
+  reviewedAt: string | null
+  appliedAt: string | null
+  createdAt: string | null
+}
+
 /* ------------------------------- UI shapes ------------------------------- */
 
 export interface Seller {
@@ -60,7 +99,7 @@ export interface Seller {
   businessName: string | null
   businessDescription: string | null
   nidNumber: string | null
-  documents: string[]
+  documents: SellerDocument[]
   status: SellerDisplayStatus
   rejectionReason: string | null
   appliedAt: string // ISO
@@ -101,4 +140,5 @@ export interface SellerActionHandlers {
   onSuspend: (seller: Seller) => void
   onBan: (seller: Seller) => void
   onReactivate: (seller: Seller) => void
+  onReconsider: (seller: Seller) => void
 }

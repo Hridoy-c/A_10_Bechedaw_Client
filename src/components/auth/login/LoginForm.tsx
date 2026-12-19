@@ -93,11 +93,11 @@ export default function LoginForm({
 
   return (
     <>
-      <form noValidate onSubmit={handleSubmit} className="mt-7 space-y-5">
+      <form noValidate onSubmit={handleSubmit} className="mt-5 space-y-3.5">
         {formError && (
           <div
             role="alert"
-            className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-sm text-red-800"
+            className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-800"
           >
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <p>{formError}</p>
@@ -134,8 +134,8 @@ export default function LoginForm({
           error={submitted || touched.password ? errors.password : undefined}
         />
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-0.5">
-          <label className="inline-flex min-h-6 cursor-pointer items-center gap-2.5 text-sm text-ink-700 select-none">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-ink-700 select-none">
             <input
               type="checkbox"
               name="remember"
@@ -158,7 +158,7 @@ export default function LoginForm({
         <button
           type="submit"
           disabled={pending}
-          className="btn-primary h-11 w-full rounded-xl text-base disabled:cursor-not-allowed disabled:opacity-60"
+          className="btn-primary h-10 w-full rounded-xl text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60"
         >
           {pending ? "Signing in…" : "Sign in"}
         </button>

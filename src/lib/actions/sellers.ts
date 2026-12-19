@@ -3,7 +3,7 @@ import type { SellerAction, SellerDto } from '@/components/dashboard/admin/manag
 
 import { request } from '../api/client'
 
-/** approve | reject | suspend | reactivate | ban | unban. `reason` is only sent for reject. */
+/** Admin seller actions. `reason` is only sent for reject. */
 export const performSellerAction = (id: string, action: SellerAction, reason?: string) =>
   request<{ seller: SellerDto }>(`/sellers/${encodeURIComponent(id)}/${action}`, {
     method: 'PATCH',
