@@ -17,24 +17,29 @@ const ROLES: NavUser["role"][] = ["admin", "user", "seller"];
 // Reads the Better Auth session on the server, so there is no logged-out
 // flash and no session request from the browser.
 async function getNavUser(): Promise<NavUser | null> {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) return null;
+  try {
+    const session = await auth.api.getSession({ headers: await headers() });
+    if (!session) return null;
 
-  const { name, email, image, role } = session.user as {
-    name?: string;
-    email?: string;
-    image?: string | null;
-    role?: string;
-  };
+    const { name, email, image, role } = session.user as {
+      name?: string;
+      email?: string;
+      image?: string | null;
+      role?: string;
+    };
 
-  if (!ROLES.includes(role as NavUser["role"])) return null;
+    if (!ROLES.includes(role as NavUser["role"])) return null;
 
-  return {
-    name: name || "User",
-    email: email || undefined,
-    image: image ?? undefined,
-    role: role as NavUser["role"],
-  };
+    return {
+      name: name || "User",
+      email: email || undefined,
+      image: image ?? undefined,
+      role: role as NavUser["role"],
+    };
+  } catch (error) {
+    console.error("[navbar] failed to load session:", error);
+    return null;
+  }
 }
 
 function Logo() {
