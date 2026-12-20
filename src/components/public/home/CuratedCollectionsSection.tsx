@@ -1,136 +1,108 @@
-import Image from "next/image";
-import Link from "next/link";
-import { ArrowRight, BadgeCheck, MapPin, Sparkles } from "lucide-react";
+import Link from 'next/link'
+import { ArrowRight, Eye, Flame, MapPin, Wallet } from 'lucide-react'
 
-const QUICK_PICKS = [
-  {
-    href: "/browse-listings?maxPrice=10000",
-    title: "Finds under ৳10,000",
-    subtitle: "Books, study desks, outerwear, and everyday essentials",
-    countLabel: "Budget picks",
-    image: "/images/categories/books.jpg",
-    imageAlt: "Stack of pre-owned hardcover and paperback books",
-  },
-  {
-    href: "/categories/phones",
-    title: "Like-new electronics",
-    subtitle: "Inspected phones, ultrabooks, and accessories from verified sellers",
-    countLabel: "Top shelf",
-    image: "/images/categories/phones.jpg",
-    imageAlt: "Sleek smartphone resting on a stone surface",
-  },
-] as const;
+import { formatPrice } from '@/components/public/listing-details/format'
+import type { HomeData } from '@/lib/api/home'
 
-export default function CuratedCollectionsSection() {
+import { ConditionBadge, ListingImage, SECTION, SectionHeader } from './home-ui'
+
+export default function CuratedCollectionsSection({
+  popular,
+  budget,
+}: {
+  popular: HomeData['popular']
+  budget: HomeData['budget']
+}) {
+  const picks = [
+    { href: '/browse-listings?maxPrice=5000', title: 'Under ৳5,000', text: 'Everyday finds and small upgrades', count: budget.under5k },
+    { href: '/browse-listings?maxPrice=20000', title: 'Under ৳20,000', text: 'Great value on bigger items', count: budget.under20k },
+    { href: '/browse-listings?maxPrice=50000', title: 'Under ৳50,000', text: 'Phones, laptops and furniture', count: budget.under50k },
+  ]
+
+  if (!popular && picks.every((p) => p.count === 0)) return null
+
   return (
     <section
       aria-labelledby="curated-finds-heading"
-      className="border-b border-ink-100 bg-ink-50/60 py-12 sm:py-16"
+      className="border-y border-ink-100 bg-ink-50/70 py-14 sm:py-20"
     >
-      <div className="mx-auto w-full max-w-[85vw]">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div>
-            <h2
-              id="curated-finds-heading"
-              className="text-2xl font-extrabold tracking-tight text-ink-900 sm:text-3xl"
+      <div className={SECTION}>
+        <SectionHeader
+          id="curated-finds-heading"
+          eyebrow="Smart shopping"
+          title="What people are looking at"
+          text="Our most viewed listing right now, plus quick shortcuts by budget."
+          href="/browse-listings"
+          cta="Explore all listings"
+        />
+
+        <div className="mt-9 grid grid-cols-1 gap-6 lg:grid-cols-12">
+          {popular && (
+            <Link
+              href={`/browse-listings/${popular.id}`}
+              className="group grid overflow-hidden rounded-3xl border border-ink-200 bg-white shadow-sm transition-all hover:border-primary-300 hover:shadow-xl hover:shadow-primary-900/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700 sm:grid-cols-2 lg:col-span-7"
             >
-              Curated picks
-            </h2>
-            <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink-600 sm:text-base">
-              Standout pre-owned items and quick shortcuts to popular price
-              ranges.
-            </p>
-          </div>
-
-          <Link
-            href="/browse-listings"
-            className="inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-primary-700 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700"
-          >
-            <span>Explore all picks</span>
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
-        </div>
-
-        <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* Featured Spotlight Listing */}
-          <Link
-            href="/browse-listings/listing-laptop-ultrabook"
-            className="group grid overflow-hidden rounded-2xl border border-ink-200 bg-white transition-colors hover:border-primary-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700 sm:grid-cols-12 lg:col-span-7"
-          >
-            <div className="relative aspect-4/3 w-full bg-ink-100 sm:col-span-6 sm:aspect-auto sm:min-h-64">
-              <Image
-                src="/images/categories/laptops.jpg"
-                alt="Aluminum 14-inch laptop resting on an oak desk"
-                fill
-                sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 30vw"
-                className="object-cover"
-              />
-              <span className="absolute bottom-3 left-3 rounded-lg bg-secondary-300 px-3 py-1 text-sm font-extrabold tabular-nums text-ink-900 shadow-xs">
-                ৳64,500
-              </span>
-            </div>
-
-            <div className="flex flex-col justify-between p-6 sm:col-span-6">
-              <div>
-                <div className="inline-flex items-center gap-1.5 rounded-full bg-primary-50 px-2.5 py-1 text-xs font-semibold text-primary-800">
-                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Featured handover</span>
-                </div>
-
-                <h3 className="mt-3.5 text-xl font-bold leading-snug tracking-tight text-ink-900 group-hover:text-primary-800">
-                  Aluminum 14-inch Laptop, 16 GB RAM
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-ink-600">
-                  Clean battery health, original charger included, and checked
-                  keyboard &amp; display. Ideal for daily study or work.
-                </p>
+              <div className="relative aspect-4/3 w-full bg-ink-100 sm:aspect-auto sm:min-h-72">
+                <ListingImage
+                  src={popular.image}
+                  alt={popular.title}
+                  className="absolute inset-0 h-full w-full transition-transform duration-500 group-hover:scale-105 motion-reduce:transform-none"
+                />
+                <ConditionBadge value={popular.condition} className="absolute left-3 top-3" />
               </div>
 
-              <div className="mt-6 flex items-center justify-between border-t border-ink-100 pt-4 text-xs text-ink-600">
-                <span className="inline-flex items-center gap-1 font-medium text-ink-800">
-                  <MapPin className="h-3.5 w-3.5 text-ink-400" aria-hidden="true" />
-                  Dhaka
-                </span>
-                <span className="inline-flex items-center gap-1 font-semibold text-primary-700">
-                  <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                  Nadia Rahman
-                </span>
-              </div>
-            </div>
-          </Link>
-
-          {/* Two Stacked Shortcut Cards */}
-          <div className="flex flex-col gap-5 lg:col-span-5">
-            {QUICK_PICKS.map((pick) => (
-              <Link
-                key={pick.title}
-                href={pick.href}
-                className="group flex flex-1 items-center gap-4 overflow-hidden rounded-2xl border border-ink-200 bg-white p-4 transition-colors hover:border-primary-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700"
-              >
-                <div className="relative h-24 w-28 shrink-0 overflow-hidden rounded-xl bg-ink-100 sm:h-28 sm:w-32">
-                  <Image
-                    src={pick.image}
-                    alt={pick.imageAlt}
-                    fill
-                    sizes="140px"
-                    className="object-cover"
-                  />
-                </div>
-
-                <div className="min-w-0 flex-1">
-                  <span className="inline-block rounded-full bg-ink-50 px-2.5 py-0.5 text-xs font-semibold text-primary-700 ring-1 ring-ink-200/70">
-                    {pick.countLabel}
+              <div className="flex flex-col justify-between p-6 sm:p-7">
+                <div>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary-50 px-3 py-1 text-xs font-bold text-secondary-700 ring-1 ring-secondary-200">
+                    <Flame className="h-3.5 w-3.5" aria-hidden="true" />
+                    Most viewed
                   </span>
-                  <h3 className="mt-2 text-base font-bold text-ink-900 group-hover:text-primary-800 sm:text-lg">
-                    {pick.title}
+                  {popular.category && (
+                    <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-primary-700">
+                      {popular.category}
+                    </p>
+                  )}
+                  <h3 className="mt-1 text-xl font-extrabold leading-snug tracking-tight text-ink-900 group-hover:text-primary-800 sm:text-2xl">
+                    {popular.title}
                   </h3>
-                  <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-ink-600 sm:text-sm">
-                    {pick.subtitle}
+                  <p className="mt-3 font-heading text-3xl font-extrabold tabular-nums text-primary-900">
+                    {formatPrice(popular.price)}
                   </p>
                 </div>
 
+                <div className="mt-6 flex items-center justify-between border-t border-ink-100 pt-4 text-sm text-ink-600">
+                  <span className="inline-flex items-center gap-1.5 font-medium text-ink-800">
+                    <MapPin className="h-4 w-4 text-ink-400" aria-hidden="true" />
+                    {popular.location || 'Bangladesh'}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <Eye className="h-4 w-4 text-ink-400" aria-hidden="true" />
+                    {popular.views.toLocaleString('en-BD')} views
+                  </span>
+                </div>
+              </div>
+            </Link>
+          )}
+
+          <div className={popular ? 'flex flex-col gap-4 lg:col-span-5' : 'grid gap-4 sm:grid-cols-3 lg:col-span-12'}>
+            {picks.map((pick) => (
+              <Link
+                key={pick.title}
+                href={pick.href}
+                className="group flex flex-1 items-center gap-4 rounded-2xl border border-ink-200 bg-white p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary-300 hover:shadow-lg hover:shadow-primary-900/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+              >
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary-50 text-primary-700 transition-colors group-hover:bg-primary-700 group-hover:text-white">
+                  <Wallet className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-base font-bold text-ink-900">{pick.title}</span>
+                  <span className="mt-0.5 block text-sm text-ink-600">{pick.text}</span>
+                  <span className="mt-1.5 block text-xs font-semibold tabular-nums text-primary-700">
+                    {pick.count} {pick.count === 1 ? 'listing' : 'listings'}
+                  </span>
+                </span>
                 <ArrowRight
-                  className="h-4 w-4 shrink-0 text-ink-400 transition-transform group-hover:translate-x-0.5 group-hover:text-primary-700"
+                  className="h-4 w-4 shrink-0 text-ink-400 transition-transform group-hover:translate-x-0.5 group-hover:text-primary-700 motion-reduce:transform-none"
                   aria-hidden="true"
                 />
               </Link>
@@ -139,5 +111,5 @@ export default function CuratedCollectionsSection() {
         </div>
       </div>
     </section>
-  );
+  )
 }
