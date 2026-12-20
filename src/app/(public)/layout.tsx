@@ -1,6 +1,7 @@
 import { Suspense, type ReactNode } from "react";
 import Footer from "@/components/shared/Footer";
 import Navbar from "@/components/shared/Navbar";
+import AssistantWidget from "@/components/public/assistant/assistant-widget";
 
 export default function PublicLayout({ children }: { children: ReactNode }) {
   return (
@@ -10,6 +11,9 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
       </Suspense>
       <div className="flex-1">{children}</div>
       <Footer />
+      <Suspense fallback={null}>
+        <AssistantWidget />
+      </Suspense>
     </div>
   );
 }
