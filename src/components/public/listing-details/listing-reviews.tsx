@@ -1,3 +1,4 @@
+﻿import Link from 'next/link'
 import { MessageSquareText, Star } from 'lucide-react'
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
@@ -42,6 +43,18 @@ export default function ListingReviews({
             {total} {total === 1 ? 'review' : 'reviews'}
           </span>
         )}
+      </div>
+
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary-100 bg-primary-50/60 px-4 py-3">
+        <p className="text-xs text-ink-600">
+          Purchased this item? Share your experience after delivery.
+        </p>
+        <Link
+          href="/dashboard/buyer/orders"
+          className="inline-flex h-8 items-center rounded-lg border border-primary-200 bg-white px-3 text-xs font-semibold text-primary-800 transition-colors hover:border-primary-600 hover:text-primary-900"
+        >
+          Write a review from My Orders
+        </Link>
       </div>
 
       {total === 0 ? (

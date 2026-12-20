@@ -1,4 +1,4 @@
-import { requestApp } from '@/lib/api/client'
+﻿import { request, requestApp } from '@/lib/api/client'
 import type { Review } from '@/lib/api/reviews'
 
 export function createReview(payload: {
@@ -24,6 +24,13 @@ export function updateReview(
 
 export function deleteReview(reviewId: string) {
   return requestApp<{ deleted: boolean; id: string }>(
+    `/reviews/${encodeURIComponent(reviewId)}`,
+    { method: 'DELETE' },
+  )
+}
+
+export function deleteAdminReview(reviewId: string) {
+  return request<{ deleted: boolean; id: string }>(
     `/reviews/${encodeURIComponent(reviewId)}`,
     { method: 'DELETE' },
   )

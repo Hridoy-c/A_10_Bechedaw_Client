@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -103,6 +103,11 @@ export const menuItemsByRole: Record<Role, MenuItem[]> = {
       icon: PlusCircleIcon,
     },
     { label: "My Sales", href: "/dashboard/seller/sales", icon: ReceiptIcon },
+    {
+      label: "Customer Reviews",
+      href: "/dashboard/seller/reviews",
+      icon: StarIcon,
+    },
     {
       label: "My Purchases",
       href: "/dashboard/seller/purchases",
