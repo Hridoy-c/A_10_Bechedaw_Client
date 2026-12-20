@@ -1,4 +1,5 @@
 import { requestApp } from '@/lib/api/client'
+import type { Review, ReviewSummary } from '@/lib/api/reviews'
 import type { Listing } from '@/components/public/browse-listings/types'
 
 export type PublicListingCard = {
@@ -22,9 +23,13 @@ export type PublicListingDetail = PublicListingCard & {
     id: string
     name: string
     image: string | null
+    rating?: number | null
+    reviewCount?: number
     verified: boolean
     memberSince: string | null
   }
+  reviews?: Review[]
+  reviewSummary?: ReviewSummary
 }
 
 export type PublicListingParams = {

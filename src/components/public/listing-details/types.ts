@@ -13,9 +13,16 @@ export type ListingSeller = {
 export type ListingReview = {
   id: string
   author: string
+  authorImage?: string | null
   rating: number
   comment: string
   date: string
+}
+
+export type ListingReviewSummary = {
+  averageRating: number
+  totalReviews: number
+  distribution: Record<1 | 2 | 3 | 4 | 5, number>
 }
 
 export type ListingSpec = { label: string; value: string }
@@ -37,6 +44,7 @@ export type ListingDetail = {
   specs: ListingSpec[]
   seller: ListingSeller
   reviews: ListingReview[]
+  reviewSummary?: ListingReviewSummary
 }
 
 export type RelatedListing = {

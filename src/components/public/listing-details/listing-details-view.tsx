@@ -89,7 +89,7 @@ export default function ListingDetailsView({
           <ListingSpecs specs={listing.specs} />
         </div>
 
-        <ListingReviews reviews={listing.reviews} />
+        <ListingReviews reviews={listing.reviews} summary={listing.reviewSummary} />
 
         <RelatedListings items={related} category={listing.category} />
       </div>

@@ -38,12 +38,20 @@ export const getListingDetail = cache(async (id: string): Promise<ListingDetailR
           id: listing.seller.id,
           name: listing.seller.name,
           image: listing.seller.image,
-          rating: null, // no review module yet
-          reviewCount: 0,
+          rating: listing.seller.rating ?? null,
+          reviewCount: listing.seller.reviewCount ?? 0,
           verified: listing.seller.verified,
           memberSince: listing.seller.memberSince,
         },
-        reviews: [], // no review module yet
+        reviews: (listing.reviews ?? []).map((review) => ({
+          id: review.id,
+          author: review.author,
+          authorImage: review.authorImage,
+          rating: review.rating,
+          comment: review.comment,
+          date: review.date,
+        })),
+        reviewSummary: listing.reviewSummary,
       },
       related: related.map((item) => ({
         id: item.id,
