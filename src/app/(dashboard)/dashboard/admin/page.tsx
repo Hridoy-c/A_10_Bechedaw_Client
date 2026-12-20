@@ -1,13 +1,12 @@
-import type { Metadata } from "next";
-import DashboardOverview from "@/components/dashboard/DashboardOverview";
-import { requireDashboardRole } from "@/lib/dashboard-session";
+import { Suspense } from 'react'
 
-export const metadata: Metadata = {
-  title: "Admin dashboard | Bechedaw.com",
-  description: "The Bechedaw administration overview.",
-};
+import DashboardOverview from '@/components/dashboard/DashboardOverview'
+import { OverviewSkeleton } from '@/components/dashboard/overview/overview-ui'
 
-export default async function AdminDashboardPage() {
-  await requireDashboardRole("admin");
-  return <DashboardOverview role="admin" />;
+export default function AdminDashboardPage() {
+  return (
+    <Suspense fallback={<OverviewSkeleton />}>
+      <DashboardOverview role="admin" />
+    </Suspense>
+  )
 }
