@@ -1,6 +1,8 @@
+import { Suspense } from 'react'
 import type { Metadata } from 'next'
 import { headers } from 'next/headers'
 import { notFound, redirect } from 'next/navigation'
+import { connection } from 'next/server'
 
 import CanceledNotice from '@/components/public/checkout/canceled-notice'
 import CheckoutView from '@/components/public/checkout/checkout-view'
@@ -12,13 +14,14 @@ export const metadata: Metadata = {
   description: 'Confirm your delivery details and complete your purchase.',
 }
 
-export default async function CheckoutPage({
+async function CheckoutContent({
   params,
   searchParams,
 }: {
   params: Promise<{ id: string }>
   searchParams: Promise<{ canceled?: string }>
 }) {
+  await connection()
   const { id } = await params
   const { canceled } = await searchParams
 
@@ -45,5 +48,16 @@ export default async function CheckoutPage({
         buyer={{ id: user.id, name: user.name ?? '', email: user.email ?? '' }}
       />
     </>
+  )
+}
+
+export default function CheckoutPage(props: {
+  params: Promise<{ id: string }>
+  searchParams: Promise<{ canceled?: string }>
+}) {
+  return (
+    <Suspense fallback={<div className="min-h-[60vh] bg-ink-50/60" />}>
+      <CheckoutContent {...props} />
+    </Suspense>
   )
 }

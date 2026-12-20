@@ -64,6 +64,9 @@ export async function request<T>(
       },
     })
   } catch (e) {
+    if (typeof e === 'object' && e !== null && (e as { digest?: string }).digest === 'HANGING_PROMISE_REJECTION') {
+      throw e
+    }
     console.error('[api] network error:', url, e)
     throw new Error(`Cannot reach the API at ${API_URL}. API server চালু আছে কিনা দেখো (CORS-ও হতে পারে)।`)
   }
