@@ -142,11 +142,17 @@ export const shipSale = (orderId: string) =>
 /**
  * Admin: Get all platform orders.
  */
+/**
+ * Admin: Get platform orders.
+ * Optional filters: buyer userId and sellerId.
+ */
 export const getAdminOrders = (
   params: {
     page?: number
     status?: string
     search?: string
+    userId?: string
+    sellerId?: string
   } = {},
 ) => {
   const qs = new URLSearchParams({
@@ -159,6 +165,14 @@ export const getAdminOrders = (
 
   if (params.search?.trim()) {
     qs.set('search', params.search.trim())
+  }
+
+  if (params.userId?.trim()) {
+    qs.set('userId', params.userId.trim())
+  }
+
+  if (params.sellerId?.trim()) {
+    qs.set('sellerId', params.sellerId.trim())
   }
 
   return request<{

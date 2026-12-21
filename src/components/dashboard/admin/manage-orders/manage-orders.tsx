@@ -48,7 +48,9 @@ const STATUS_BADGE: Record<string, string> = {
 }
 
 const errorMessage = (e: unknown) =>
-  e instanceof Error ? e.message : 'Something went wrong. Please try again.'
+  e instanceof Error
+    ? e.message
+    : 'Something went wrong. Please try again.'
 
 const INITIAL_STATS: AdminOrdersStats = {
   total: 0,
@@ -59,6 +61,11 @@ const INITIAL_STATS: AdminOrdersStats = {
   delivered: 0,
   cancelled: 0,
   refunded: 0,
+}
+
+type OwnerFilters = {
+  userId: string
+  sellerId: string
 }
 
 export default function ManageOrders() {
@@ -77,6 +84,26 @@ export default function ManageOrders() {
   const [reloadKey, setReloadKey] = useState(0)
   const [updatingId, setUpdatingId] = useState<string | null>(null)
 
+  // Read buyer/seller filters from the URL.
+  const [ownerFilters, setOwnerFilters] = useState<OwnerFilters>({
+    userId: '',
+    sellerId: '',
+  })
+
+  const [filtersReady, setFiltersReady] = useState(false)
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+
+    setOwnerFilters({
+      userId: params.get('userId')?.trim() ?? '',
+      sellerId: params.get('sellerId')?.trim() ?? '',
+    })
+
+    setFiltersReady(true)
+  }, [])
+
+  // Debounced search.
   useEffect(() => {
     const timer = setTimeout(() => {
       setSearch(searchInput.trim())
@@ -86,7 +113,10 @@ export default function ManageOrders() {
     return () => clearTimeout(timer)
   }, [searchInput])
 
+  // Fetch orders with status, search, buyer and seller filters.
   useEffect(() => {
+    if (!filtersReady) return
+
     let cancelled = false
 
     queueMicrotask(() => {
@@ -99,6 +129,8 @@ export default function ManageOrders() {
         page,
         status: statusFilter,
         search,
+        userId: ownerFilters.userId,
+        sellerId: ownerFilters.sellerId,
       })
         .then((res) => {
           if (cancelled) return
@@ -122,7 +154,15 @@ export default function ManageOrders() {
     return () => {
       cancelled = true
     }
-  }, [page, statusFilter, search, reloadKey])
+  }, [
+    page,
+    statusFilter,
+    search,
+    reloadKey,
+    filtersReady,
+    ownerFilters.userId,
+    ownerFilters.sellerId,
+  ])
 
   const handleMarkDelivered = async (order: Order) => {
     if (updatingId) return
@@ -160,6 +200,10 @@ export default function ManageOrders() {
     }
   }
 
+  const ownerFilterActive = Boolean(
+    ownerFilters.userId || ownerFilters.sellerId,
+  )
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -173,9 +217,35 @@ export default function ManageOrders() {
         </h1>
 
         <p className="mt-1 text-sm text-ink-500">
-          Monitor buyer purchases, seller fulfilment, and delivery status across Bechedaw.
+          {ownerFilters.userId
+            ? 'Showing orders purchased by the selected user.'
+            : ownerFilters.sellerId
+              ? 'Showing sales belonging to the selected seller.'
+              : 'Monitor buyer purchases, seller fulfilment, and delivery status across Bechedaw.'}
         </p>
       </header>
+
+      {/* Active owner filter */}
+      {ownerFilterActive && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary-200 bg-primary-50/50 px-4 py-3">
+          <div className="text-sm text-ink-700">
+            <span className="font-semibold">
+              {ownerFilters.userId ? 'Buyer filter active' : 'Seller filter active'}
+            </span>
+
+            <p className="mt-0.5 break-all text-xs text-ink-500">
+              {ownerFilters.userId || ownerFilters.sellerId}
+            </p>
+          </div>
+
+          <Link
+            href="/dashboard/admin/orders"
+            className="text-sm font-semibold text-primary-800 hover:underline"
+          >
+            View all orders
+          </Link>
+        </div>
+      )}
 
       {/* Stats */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
@@ -215,7 +285,7 @@ export default function ManageOrders() {
                 stat.tone,
               )}
             >
-              {stat.value}
+              {stats.total === 0 && loading ? '—' : stat.value}
             </p>
           </div>
         ))}
@@ -270,7 +340,7 @@ export default function ManageOrders() {
         </div>
       </div>
 
-      {/* Loading */}
+      {/* Loading, error, empty and orders */}
       {loading ? (
         <div
           className="space-y-3"
@@ -298,7 +368,6 @@ export default function ManageOrders() {
           <span className="sr-only">Loading orders...</span>
         </div>
       ) : loadError ? (
-        /* Error */
         <div className="rounded-2xl border border-rose-200 bg-white p-8 text-center">
           <CircleAlertIcon
             className="mx-auto h-8 w-8 text-rose-600"
@@ -322,7 +391,6 @@ export default function ManageOrders() {
           </Button>
         </div>
       ) : orders.length === 0 ? (
-        /* Empty */
         <div className="flex flex-col items-center rounded-2xl border border-dashed border-ink-200 bg-white px-6 py-16 text-center">
           <span className="flex h-14 w-14 items-center justify-center rounded-full bg-primary-50 text-primary-700">
             <ClipboardListIcon className="h-7 w-7" aria-hidden />
@@ -333,8 +401,21 @@ export default function ManageOrders() {
           </h2>
 
           <p className="mt-1 max-w-sm text-sm text-ink-500">
-            Try clearing your search or selecting a different order status.
+            {ownerFilters.userId
+              ? 'This buyer has no matching orders.'
+              : ownerFilters.sellerId
+                ? 'This seller has no matching sales.'
+                : 'Try clearing your search or selecting a different order status.'}
           </p>
+
+          {ownerFilterActive && (
+            <Link
+              href="/dashboard/admin/orders"
+              className="mt-4 text-sm font-semibold text-primary-800 hover:underline"
+            >
+              View all orders
+            </Link>
+          )}
         </div>
       ) : (
         <>
