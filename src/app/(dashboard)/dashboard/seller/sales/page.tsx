@@ -1,11 +1,12 @@
+
 import type { Metadata } from 'next'
 
 import SellerSalesPage from '@/components/dashboard/seller/sales/seller-sales-page'
 import { requireDashboardRole } from '@/lib/dashboard-session'
 
 export const metadata: Metadata = {
-  title: 'My Sales | Bechedaw',
-  description: 'Manage your customer orders and seller sales.',
+  title: 'Seller Sales | Bechedaw',
+  description: 'View and manage your marketplace sales.',
 }
 
 export default async function SellerSalesRoute() {
