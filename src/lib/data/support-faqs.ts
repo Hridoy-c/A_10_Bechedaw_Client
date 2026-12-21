@@ -1,4 +1,8 @@
-import type { FaqItem } from "@/components/shared/FaqList";
+export type FaqItem = {
+  id: string;
+  question: string;
+  answer: string;
+};
 
 export const ABOUT_FAQS: readonly FaqItem[] = [
   {
