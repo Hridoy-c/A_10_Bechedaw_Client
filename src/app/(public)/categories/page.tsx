@@ -1,6 +1,14 @@
+
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, BadgeCheck, CreditCard, ShieldCheck, Tag } from "lucide-react";
+import { connection } from "next/server";
+import {
+  ArrowRight,
+  BadgeCheck,
+  CreditCard,
+  ShieldCheck,
+  Tag,
+} from "lucide-react";
 
 import CategoryGrid from "@/components/public/categories/CategoryGrid";
 import Hero from "@/components/public/categories/Hero";
@@ -31,8 +39,15 @@ const TRUST_POINTS = [
 ] as const;
 
 export default async function CategoriesPage() {
+  // Load live category data at request time instead of during prerendering.
+  await connection();
+
   const categories = await getCategories();
-  const totalListings = categories.reduce((sum, c) => sum + (c.approvedCount ?? 0), 0);
+
+  const totalListings = categories.reduce(
+    (sum, category) => sum + (category.approvedCount ?? 0),
+    0,
+  );
 
   return (
     <main className="min-h-screen bg-ink-50 text-ink-900">
@@ -40,29 +55,45 @@ export default async function CategoriesPage() {
         title="Explore categories"
         subtitle="Find quality pre-owned products across every category, from trusted and reviewed sellers."
         stats={[
-          { label: "Categories", value: categories.length.toLocaleString("en-US") },
-          { label: "Active listings", value: totalListings.toLocaleString("en-US") },
+          {
+            label: "Categories",
+            value: categories.length.toLocaleString("en-US"),
+          },
+          {
+            label: "Active listings",
+            value: totalListings.toLocaleString("en-US"),
+          },
         ]}
       />
 
-      {/* Trust strip */}
-      <section aria-label="Why shop on Bechedaw" className="border-b border-ink-100 bg-white">
+      <section
+        aria-label="Why shop on Bechedaw"
+        className="border-b border-ink-100 bg-white"
+      >
         <ul className="container-x grid gap-4 py-5 sm:grid-cols-3 sm:gap-6">
           {TRUST_POINTS.map(({ icon: Icon, title, detail }) => (
             <li key={title} className="flex items-start gap-3">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-primary-700">
                 <Icon className="h-4 w-4" aria-hidden="true" />
               </span>
+
               <div>
-                <p className="text-sm font-semibold text-ink-900">{title}</p>
-                <p className="mt-0.5 text-xs leading-relaxed text-ink-500">{detail}</p>
+                <p className="text-sm font-semibold text-ink-900">
+                  {title}
+                </p>
+                <p className="mt-0.5 text-xs leading-relaxed text-ink-500">
+                  {detail}
+                </p>
               </div>
             </li>
           ))}
         </ul>
       </section>
 
-      <section aria-labelledby="all-categories-heading" className="container-x py-10 sm:py-14">
+      <section
+        aria-labelledby="all-categories-heading"
+        className="container-x py-10 sm:py-14"
+      >
         <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h2
@@ -71,10 +102,12 @@ export default async function CategoriesPage() {
             >
               All categories
             </h2>
+
             <p className="mt-1 text-sm text-ink-500">
               Browse by what you need, or explore every available listing.
             </p>
           </div>
+
           <Link href="/browse-listings" className="btn-outline self-start">
             Browse all listings
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -84,8 +117,10 @@ export default async function CategoriesPage() {
         <CategoryGrid categories={categories} />
       </section>
 
-      {/* Bottom call to action */}
-      <section aria-labelledby="categories-cta-heading" className="pb-14 sm:pb-20">
+      <section
+        aria-labelledby="categories-cta-heading"
+        className="pb-14 sm:pb-20"
+      >
         <div className="container-x">
           <div className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-primary-900 p-6 text-white sm:p-10 lg:flex-row lg:items-center">
             <div className="max-w-xl">
@@ -93,17 +128,20 @@ export default async function CategoriesPage() {
                 <BadgeCheck className="h-4 w-4" aria-hidden="true" />
                 Have something to sell?
               </span>
+
               <h2
                 id="categories-cta-heading"
                 className="mt-2 text-xl font-extrabold tracking-tight sm:text-2xl"
               >
                 Can’t find the right category?
               </h2>
+
               <p className="mt-2 text-sm leading-relaxed text-primary-100/90 sm:text-base">
-                Tell us what you are looking for, or open a seller account and reach
-                buyers in every category.
+                Tell us what you are looking for, or open a seller account and
+                reach buyers in every category.
               </p>
             </div>
+
             <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
               <Link
                 href="/contact"
@@ -111,7 +149,11 @@ export default async function CategoriesPage() {
               >
                 Contact us
               </Link>
-              <Link href="/register" className="btn-secondary h-11 rounded-xl px-5">
+
+              <Link
+                href="/register"
+                className="btn-secondary h-11 rounded-xl px-5"
+              >
                 Start selling
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>

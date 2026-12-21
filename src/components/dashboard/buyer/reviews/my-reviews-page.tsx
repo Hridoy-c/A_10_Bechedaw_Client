@@ -31,6 +31,7 @@ function reviewToOrder(review: Review): Order {
     listingId: review.listingId,
     title: review.productName ?? 'Reviewed product',
     image: review.productImage ?? null,
+    paymentStatus: 'paid',
     total: 0,
     currency: 'BDT',
     status: 'delivered',

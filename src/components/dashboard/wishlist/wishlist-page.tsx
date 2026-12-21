@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { removeFromWishlist } from '@/lib/actions/wishlist'
 import { getWishlist, type WishlistItem } from '@/lib/api/wishlist'
+import { useRouter } from "next/navigation";
 
 import RemoveWishlistDialog from './remove-wishlist-dialog'
 import WishlistCard from './wishlist-card'
@@ -17,6 +18,7 @@ const errorMessage = (e: unknown) =>
   e instanceof Error ? e.message : 'Something went wrong. Please try again.'
 
 export default function WishlistPage() {
+  const router = useRouter();
   const [items, setItems] = useState<WishlistItem[]>([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -69,9 +71,16 @@ export default function WishlistPage() {
     }
   }
 
-  const handleBuy = (item: WishlistItem) => {
-    toast.info('Checkout is coming soon.', { description: item.listing?.title })
+const handleBuy = (item: WishlistItem) => {
+  const listingId = item.listing?.id ?? item.listingId;
+
+  if (!listingId) {
+    toast.error("Unable to open checkout. Listing ID is missing.");
+    return;
   }
+
+  router.push(`/checkout/${encodeURIComponent(listingId)}`);
+};
 
   return (
     <div className="space-y-6">

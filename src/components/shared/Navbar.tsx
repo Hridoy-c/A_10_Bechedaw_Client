@@ -1,9 +1,13 @@
+
 import Link from "next/link";
+import { Suspense } from "react";
 import { headers } from "next/headers";
 import { Tag } from "lucide-react";
+
 import { buttonVariants } from "@/components/ui/button";
 import { auth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
+
 import {
   MobileMenu,
   NavLinks,
@@ -13,34 +17,6 @@ import {
 } from "./NavbarClient";
 
 const ROLES: NavUser["role"][] = ["admin", "user", "seller"];
-
-// Reads the Better Auth session on the server, so there is no logged-out
-// flash and no session request from the browser.
-async function getNavUser(): Promise<NavUser | null> {
-  try {
-    const session = await auth.api.getSession({ headers: await headers() });
-    if (!session) return null;
-
-    const { name, email, image, role } = session.user as {
-      name?: string;
-      email?: string;
-      image?: string | null;
-      role?: string;
-    };
-
-    if (!ROLES.includes(role as NavUser["role"])) return null;
-
-    return {
-      name: name || "User",
-      email: email || undefined,
-      image: image ?? undefined,
-      role: role as NavUser["role"],
-    };
-  } catch (error) {
-    console.error("[navbar] failed to load session:", error);
-    return null;
-  }
-}
 
 function Logo() {
   return (
@@ -52,6 +28,7 @@ function Logo() {
       <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-700 text-white shadow-sm">
         <Tag className="h-5 w-5" />
       </span>
+
       <span className="text-xl font-extrabold tracking-tight text-ink-900">
         Bechedaw<span className="text-secondary-500">.com</span>
       </span>
@@ -71,6 +48,7 @@ function AuthButtons({ className }: { className?: string }) {
       >
         Login
       </Link>
+
       <Link
         href="/register"
         className={cn(
@@ -84,9 +62,78 @@ function AuthButtons({ className }: { className?: string }) {
   );
 }
 
-export default async function Navbar() {
+
+
+
+
+async function getNavUser(): Promise<NavUser | null> {
+  // IMPORTANT:
+  // Keep headers() outside try/catch.
+  // This allows Next.js Suspense to handle request-time rendering.
+  const requestHeaders = await headers();
+
+  try {
+    const session = await auth.api.getSession({
+      headers: requestHeaders,
+    });
+
+    if (!session) return null;
+
+    const { name, email, image, role } = session.user as {
+      name?: string;
+      email?: string;
+      image?: string | null;
+      role?: string;
+    };
+
+    if (!ROLES.includes(role as NavUser["role"])) {
+      return null;
+    }
+
+    return {
+      name: name || "User",
+      email: email || undefined,
+      image: image ?? undefined,
+      role: role as NavUser["role"],
+    };
+  } catch (error) {
+    console.error("[navbar] failed to load session:", error);
+    return null;
+  }
+}
+
+
+function AccountControls({ user }: { user: NavUser | null }) {
+  return (
+    <>
+      <div className="hidden items-center gap-2 lg:flex">
+        {user ? (
+          <UserMenu user={user} />
+        ) : (
+          <AuthButtons className="flex items-center gap-2" />
+        )}
+      </div>
+
+      <MobileMenu
+        user={user}
+        logo={<Logo />}
+        authButtons={<AuthButtons className="grid grid-cols-2 gap-2" />}
+      />
+    </>
+  );
+}
+
+async function NavbarAccount() {
   const user = await getNavUser();
 
+  return <AccountControls user={user} />;
+}
+
+function NavbarAccountFallback() {
+  return <AccountControls user={null} />;
+}
+
+export default function Navbar() {
   return (
     <header className="sticky top-0 z-50 border-b border-ink-100 bg-white/90 backdrop-blur">
       <div className="mx-auto flex h-16 w-full max-w-[85vw] items-center justify-between gap-4">
@@ -100,19 +147,9 @@ export default async function Navbar() {
           <SearchBar />
         </div>
 
-        <div className="hidden items-center gap-2 lg:flex">
-          {user ? (
-            <UserMenu user={user} />
-          ) : (
-            <AuthButtons className="flex items-center gap-2" />
-          )}
-        </div>
-
-        <MobileMenu
-          user={user}
-          logo={<Logo />}
-          authButtons={<AuthButtons className="grid grid-cols-2 gap-2" />}
-        />
+        <Suspense fallback={<NavbarAccountFallback />}>
+          <NavbarAccount />
+        </Suspense>
       </div>
     </header>
   );

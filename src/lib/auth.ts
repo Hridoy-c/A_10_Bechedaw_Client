@@ -1,8 +1,10 @@
 
 import { betterAuth } from "better-auth";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { jwt } from "better-auth/plugins";
 import { MongoClient } from "mongodb";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
+import { Resend } from "resend";
 
 // --------------------------------------------------
 // MongoDB Connection
@@ -14,13 +16,11 @@ if (!mongoUri) {
   throw new Error("MONGODB_URI is not configured in environment variables.");
 }
 
-// Reuse MongoDB client during Next.js development hot reload.
 const globalForMongo = globalThis as typeof globalThis & {
   _mongo?: MongoClient;
 };
 
-const client =
-  globalForMongo._mongo ?? new MongoClient(mongoUri);
+const client = globalForMongo._mongo ?? new MongoClient(mongoUri);
 
 if (process.env.NODE_ENV !== "production") {
   globalForMongo._mongo = client;
@@ -34,12 +34,12 @@ const db = client.db("Bechedaw");
 
 const googleEnabled = Boolean(
   process.env.GOOGLE_CLIENT_ID &&
-  process.env.GOOGLE_CLIENT_SECRET
+    process.env.GOOGLE_CLIENT_SECRET
 );
 
 const githubEnabled = Boolean(
   process.env.GITHUB_CLIENT_ID &&
-  process.env.GITHUB_CLIENT_SECRET
+    process.env.GITHUB_CLIENT_SECRET
 );
 
 const baseURL = process.env.BETTER_AUTH_URL;
@@ -48,15 +48,51 @@ if (!baseURL) {
   throw new Error("BETTER_AUTH_URL is not configured.");
 }
 
+const resendApiKey = process.env.RESEND_API_KEY;
+const resendFromEmail = process.env.RESEND_FROM_EMAIL;
+
+const resend = resendApiKey ? new Resend(resendApiKey) : null;
+
+// --------------------------------------------------
+// Password Validation
+// --------------------------------------------------
+
+const PASSWORD_PATTERN = /^(?=.*[a-z])(?=.*[A-Z]).{6,128}$/;
+
+function validatePassword(password: unknown): void {
+  if (typeof password !== "string" || !PASSWORD_PATTERN.test(password)) {
+    throw new APIError("BAD_REQUEST", {
+      message:
+        "Password must be 6-128 characters and contain at least one uppercase and one lowercase letter.",
+    });
+  }
+}
+
+// --------------------------------------------------
+// HTML Escape
+// --------------------------------------------------
+
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (char) => {
+    const entities: Record<string, string> = {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;",
+    };
+
+    return entities[char];
+  });
+}
+
 // --------------------------------------------------
 // Better Auth Configuration
 // --------------------------------------------------
 
 export const auth = betterAuth({
-  // Base URL
   baseURL,
 
-  // Database
   database: mongodbAdapter(db, {
     client,
   }),
@@ -85,6 +121,11 @@ export const auth = betterAuth({
         window: 60,
         max: 5,
       },
+
+      "/request-password-reset": {
+        window: 60,
+        max: 3,
+      },
     },
   },
 
@@ -94,6 +135,120 @@ export const auth = betterAuth({
 
   emailAndPassword: {
     enabled: true,
+    minPasswordLength: 6,
+    maxPasswordLength: 128,
+
+    // Revoke existing sessions after password reset.
+    revokeSessionsOnPasswordReset: true,
+
+    // ------------------------------------------------
+    // Resend Password Reset Email
+    // ------------------------------------------------
+
+    sendResetPassword: async ({ user, url }) => {
+      if (!resend || !resendFromEmail) {
+        console.error(
+          "Password reset email was not sent. Configure RESEND_API_KEY and RESEND_FROM_EMAIL."
+        );
+        return;
+      }
+
+      const safeUrl = escapeHtml(url);
+      const safeName = escapeHtml(user.name || "there");
+
+      // Start sending without delaying the auth response.
+      void resend.emails
+        .send({
+          from: resendFromEmail,
+          to: user.email,
+          subject: "Reset your Bechedaw.com password",
+
+          html: `
+            <!DOCTYPE html>
+            <html>
+              <body style="margin:0;padding:32px;background:#f5f7fb;font-family:Arial,sans-serif;">
+                <div style="max-width:520px;margin:0 auto;background:#ffffff;padding:36px;border-radius:16px;">
+                  <h2 style="color:#172033;margin-top:0;">
+                    Reset your password
+                  </h2>
+
+                  <p style="color:#475467;line-height:1.7;">
+                    Hello ${safeName},
+                  </p>
+
+                  <p style="color:#475467;line-height:1.7;">
+                    We received a request to reset your Bechedaw.com password.
+                    Click the button below to choose a new password.
+                  </p>
+
+                  <a
+                    href="${safeUrl}"
+                    style="display:inline-block;margin:20px 0;padding:14px 24px;background:#2563eb;color:#ffffff;text-decoration:none;border-radius:9px;font-weight:bold;"
+                  >
+                    Reset Password
+                  </a>
+
+                  <p style="color:#667085;font-size:13px;line-height:1.7;">
+                    If you did not request a password reset, you can safely
+                    ignore this email.
+                  </p>
+
+                  <p style="color:#667085;font-size:12px;line-height:1.7;">
+                    This link is temporary and can only be used once.
+                  </p>
+
+                  <hr style="border:none;border-top:1px solid #eaecf0;margin:24px 0;" />
+
+                  <p style="color:#98a2b3;font-size:12px;">
+                    Bechedaw.com — Community Buy & Sell Marketplace
+                  </p>
+                </div>
+              </body>
+            </html>
+          `,
+
+          text: `Hello ${user.name || "there"},
+
+We received a request to reset your Bechedaw.com password.
+
+Open this link to reset your password:
+${url}
+
+If you did not request this, ignore this email.`,
+        })
+        .then(({ error }) => {
+          if (error) {
+            console.error("Resend password email error:", error);
+          }
+        })
+        .catch((error: unknown) => {
+          console.error("Failed to send password reset email:", error);
+        });
+    },
+  },
+
+  // ------------------------------------------------
+  // Server-side Password Validation
+  // ------------------------------------------------
+
+  hooks: {
+    before: createAuthMiddleware(async (ctx) => {
+      const body = ctx.body as Record<string, unknown> | undefined;
+
+      if (!body) return;
+
+      if (ctx.path === "/sign-up/email") {
+        validatePassword(body.password);
+      }
+
+      if (ctx.path === "/change-password") {
+        validatePassword(body.newPassword);
+      }
+
+      if (ctx.path === "/reset-password") {
+        validatePassword(body.newPassword);
+      }
+    }),
   },
 
   // ------------------------------------------------
@@ -126,7 +281,6 @@ export const auth = betterAuth({
 
   user: {
     additionalFields: {
-      // Buyer or Seller
       role: {
         type: "string",
         required: false,
@@ -134,7 +288,6 @@ export const auth = betterAuth({
         input: true,
       },
 
-      // Seller approval status
       sellerStatus: {
         type: "string",
         required: false,
@@ -142,7 +295,6 @@ export const auth = betterAuth({
         input: false,
       },
 
-      // Seller suspension
       sellerSuspended: {
         type: "boolean",
         required: false,
@@ -150,7 +302,6 @@ export const auth = betterAuth({
         input: false,
       },
 
-      // Account ban status
       banned: {
         type: "boolean",
         required: false,
@@ -166,31 +317,17 @@ export const auth = betterAuth({
 
   databaseHooks: {
     user: {
-      // --------------------------------------------
-      // Before User Creation
-      // --------------------------------------------
-
       create: {
         before: async (user) => {
-          // Never allow users to register as admin.
-          const requestedRole = (
-            user as { role?: string }
-          ).role;
+          const requestedRole = (user as { role?: string }).role;
 
-          const role =
-            requestedRole === "seller" ? "seller" : "user";
+          const role = requestedRole === "seller" ? "seller" : "user";
 
           return {
             data: {
               ...user,
-
               role,
-
-              // Sellers need admin approval.
-              sellerStatus:
-                role === "seller" ? "pending" : "none",
-
-              // Secure default values.
+              sellerStatus: role === "seller" ? "pending" : "none",
               sellerSuspended: false,
               banned: false,
             },
@@ -198,15 +335,8 @@ export const auth = betterAuth({
         },
       },
 
-      // --------------------------------------------
-      // Before User Update
-      // --------------------------------------------
-
       update: {
         before: async (data) => {
-          // Privileged fields can only be changed
-          // through your protected Express API.
-
           const {
             role: _role,
             sellerStatus: _sellerStatus,
@@ -215,7 +345,6 @@ export const auth = betterAuth({
             ...safeData
           } = data as Record<string, unknown>;
 
-          // Avoid unused variable warnings.
           void _role;
           void _sellerStatus;
           void _sellerSuspended;

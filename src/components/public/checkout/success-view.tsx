@@ -28,7 +28,7 @@ export default function SuccessView() {
         if (cancelled) return
         setOrder(order)
 
-        if (order.status === 'paid') return setView('paid')
+        if (order.paymentStatus === 'paid') return setView('paid')
         if (order.status === 'refunded') return setView('refunded')
         if (order.status === 'cancelled') return setView('failed')
       } catch {

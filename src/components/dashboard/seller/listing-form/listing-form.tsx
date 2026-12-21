@@ -1,3 +1,4 @@
+
 'use client'
 
 import { useEffect, useState, type FormEvent } from 'react'
@@ -10,7 +11,10 @@ import Field from '@/components/auth/Field'
 import ImageUploadField from '@/components/dashboard/seller/image-upload-field'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
-import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from '@/components/ui/native-select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
 
@@ -114,7 +118,8 @@ export default function ListingForm({
 
         if (cancelled) return
 
-        setCategories(categoryResult.data ?? [])
+        const activeCategories = categoryResult.data ?? []
+        setCategories(activeCategories)
 
         if (isEdit && listingId) {
           const listingResult = await getListing(listingId)
@@ -229,10 +234,7 @@ export default function ListingForm({
         <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
           <div className="space-y-4 rounded-xl border border-ink-100 bg-white p-6">
             {Array.from({ length: 5 }, (_, i) => (
-              <Skeleton
-                key={i}
-                className="h-16 w-full"
-              />
+              <Skeleton key={i} className="h-16 w-full" />
             ))}
           </div>
 
@@ -249,7 +251,10 @@ export default function ListingForm({
   if (loadError) {
     return (
       <div className="rounded-xl border border-rose-200 bg-white p-8 text-center">
-        <CircleAlertIcon className="mx-auto h-8 w-8 text-rose-600" aria-hidden />
+        <CircleAlertIcon
+          className="mx-auto h-8 w-8 text-rose-600"
+          aria-hidden
+        />
 
         <h2 className="mt-3 text-lg font-semibold text-ink-900">
           Couldn&apos;t load the form
@@ -290,9 +295,7 @@ export default function ListingForm({
         </div>
 
         <Button
-          render={
-            <Link href="/dashboard/seller/listings" />
-          }
+          render={<Link href="/dashboard/seller/listings" />}
           variant="outline"
         >
           Back to My Listings
@@ -314,9 +317,7 @@ export default function ListingForm({
           <Field
             label="Title"
             value={values.title}
-            onChange={(e) =>
-              setField('title', e.target.value)
-            }
+            onChange={(e) => setField('title', e.target.value)}
             placeholder="e.g. Wooden study desk"
             maxLength={120}
             error={visibleError('title')}
@@ -336,12 +337,9 @@ export default function ListingForm({
               rows={6}
               maxLength={2000}
               placeholder="Describe the item, its condition, and any important details."
-              aria-invalid={Boolean(
-                visibleError('description'),
-              )}
+              aria-invalid={Boolean(visibleError('description'))}
               className={cn(
-                visibleError('description') &&
-                  'border-rose-500',
+                visibleError('description') && 'border-rose-500',
               )}
             />
 
@@ -370,30 +368,20 @@ export default function ListingForm({
                   setField('categoryId', e.target.value)
                 }
                 disabled={categories.length === 0 || saving}
-                aria-invalid={Boolean(
-                  visibleError('categoryId'),
-                )}
+                aria-invalid={Boolean(visibleError('categoryId'))}
+                aria-describedby={
+                  visibleError('categoryId')
+                    ? 'listing-category-error'
+                    : undefined
+                }
                 className={cn(
                   'w-full',
-                  visibleError('categoryId') &&
-                    'border-rose-500',
+                  visibleError('categoryId') && 'border-rose-500',
                 )}
               >
-                <select
-  name="categoryId"
-  value={values.categoryId}
-  onChange={(e) => setField('categoryId', e.target.value)}
-  required
-  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2"
->
-  <option value="">Select a category</option>
-
-  {categories.map((category) => (
-    <option key={category.id} value={category.id}>
-      {category.name}
-    </option>
-  ))}
-</select>
+                <NativeSelectOption value="">
+                  Select a category
+                </NativeSelectOption>
 
                 {categories.map((category) => (
                   <NativeSelectOption
@@ -425,13 +413,11 @@ export default function ListingForm({
                     e.target.value as ListingCondition,
                   )
                 }
-                aria-invalid={Boolean(
-                  visibleError('condition'),
-                )}
+                disabled={saving}
+                aria-invalid={Boolean(visibleError('condition'))}
                 className={cn(
                   'w-full',
-                  visibleError('condition') &&
-                    'border-rose-500',
+                  visibleError('condition') && 'border-rose-500',
                 )}
               >
                 <NativeSelectOption value="">
@@ -462,9 +448,7 @@ export default function ListingForm({
               min="0.01"
               step="0.01"
               value={values.price}
-              onChange={(e) =>
-                setField('price', e.target.value)
-              }
+              onChange={(e) => setField('price', e.target.value)}
               placeholder="0.00"
               error={visibleError('price')}
             />
@@ -472,9 +456,7 @@ export default function ListingForm({
             <Field
               label="Location"
               value={values.location}
-              onChange={(e) =>
-                setField('location', e.target.value)
-              }
+              onChange={(e) => setField('location', e.target.value)}
               placeholder="e.g. Dhaka, Bangladesh"
               maxLength={120}
               error={visibleError('location')}
@@ -487,9 +469,7 @@ export default function ListingForm({
             <ImageUploadField
               label="Product images"
               value={values.images}
-              onChange={(images) =>
-                setField('images', images)
-              }
+              onChange={(images) => setField('images', images)}
               error={visibleError('images')}
               hint="The first image is used as the cover. Images are stored when you save."
               disabled={saving}

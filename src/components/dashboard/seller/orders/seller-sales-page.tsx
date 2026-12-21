@@ -199,7 +199,7 @@ export default function SellerSalesPage() {
             {sales.map((order) => {
               const badgeClass =
                 STATUS_BADGE[order.status] ?? 'bg-ink-100 text-ink-700 ring-ink-200'
-              const isPaid = order.status === 'paid'
+              const isPaid = order.paymentStatus === 'paid'
               const isDelivered = order.status === 'delivered'
               const busy = updatingId === order.id
 

@@ -1,15 +1,31 @@
+
 import { request, requestApp } from '@/lib/api/client'
 import type { Review } from '@/lib/api/reviews'
 
-export type OrderStatus = 'pending' | 'paid' | 'delivered' | 'cancelled' | 'refunded' | string
+export type OrderStatus =
+  | 'pending'
+  | 'confirmed'
+  | 'shipped'
+  | 'delivered'
+  | 'cancelled'
+  | 'refunded'
+
+export type PaymentStatus =
+  | 'unpaid'
+  | 'paid'
+  | 'failed'
+  | 'refunded'
 
 export type OrderDelivery = {
+  name?: string
   fullName?: string
   email?: string
   phone?: string
   division?: string
   district?: string
   area?: string
+  city?: string
+  postalCode?: string
   address?: string
   instructions?: string | null
 }
@@ -17,47 +33,152 @@ export type OrderDelivery = {
 export type Order = {
   id: string
   listingId: string
+  buyerId?: string
+  sellerId?: string
   title: string
   image: string | null
   total: number
   currency: string
   status: OrderStatus
+  paymentStatus: PaymentStatus
+  method?: string
   delivery?: OrderDelivery | null
+
   createdAt: string | null
+  updatedAt?: string | null
   paidAt: string | null
+  confirmedAt?: string | null
+  shippedAt?: string | null
   deliveredAt?: string | null
+  cancelledAt?: string | null
+  refundedAt?: string | null
+
   buyerName?: string
   sellerName?: string
   review?: Review | null
 }
 
-export type AdminOrdersStats = {
+export type OrdersResponse = {
+  data: Order[]
   total: number
-  paid: number
-  delivered: number
-  refunded: number
+  totalPages: number
+  page?: number
+  limit?: number
 }
 
+export type OrderActionResponse = {
+  order: Order
+}
+
+/**
+ * Get an order after successful Stripe checkout.
+ */
 export const getOrderBySession = (sessionId: string) =>
-  requestApp<{ order: Order }>(`/orders/by-session/${encodeURIComponent(sessionId)}`)
+  requestApp<OrderActionResponse>(
+    `/orders/by-session/${encodeURIComponent(sessionId)}`,
+  )
 
+/**
+ * Buyer: Get my purchases.
+ */
 export const getMyOrders = (page = 1) =>
-  requestApp<{ data: Order[]; total: number; totalPages: number }>(`/orders/my?page=${page}`)
+  requestApp<OrdersResponse>(
+    `/orders/my?page=${page}`,
+  )
 
-export const getMySales = (page = 1, status?: string) => {
-  const qs = new URLSearchParams({ page: String(page) })
-  if (status && status !== 'all') qs.set('status', status)
-  return requestApp<{ data: Order[]; total: number; totalPages: number }>(`/orders/sales?${qs}`)
+/**
+ * Buyer: Confirm delivery.
+ */
+export const confirmDelivery = (orderId: string) =>
+  requestApp<OrderActionResponse>(
+    `/orders/my/${encodeURIComponent(orderId)}/confirm-delivery`,
+    {
+      method: 'PATCH',
+    },
+  )
+
+/**
+ * Seller: Get my sales.
+ */
+export const getMySales = (
+  page = 1,
+  status?: string,
+) => {
+  const qs = new URLSearchParams({
+    page: String(page),
+  })
+
+  if (status && status !== 'all') {
+    qs.set('status', status)
+  }
+
+  return requestApp<OrdersResponse>(
+    `/orders/sales?${qs.toString()}`,
+  )
 }
 
-export const getAdminOrders = (params: { page?: number; status?: string; search?: string } = {}) => {
-  const qs = new URLSearchParams({ page: String(params.page ?? 1) })
-  if (params.status && params.status !== 'all') qs.set('status', params.status)
-  if (params.search?.trim()) qs.set('search', params.search.trim())
+/**
+ * Seller: Confirm a paid pending order.
+ */
+export const confirmSale = (orderId: string) =>
+  requestApp<OrderActionResponse>(
+    `/orders/sales/${encodeURIComponent(orderId)}/confirm`,
+    {
+      method: 'PATCH',
+    },
+  )
+
+/**
+ * Seller: Mark a confirmed order as shipped.
+ */
+export const shipSale = (orderId: string) =>
+  requestApp<OrderActionResponse>(
+    `/orders/sales/${encodeURIComponent(orderId)}/ship`,
+    {
+      method: 'PATCH',
+    },
+  )
+
+/**
+ * Admin: Get all platform orders.
+ */
+export const getAdminOrders = (
+  params: {
+    page?: number
+    status?: string
+    search?: string
+  } = {},
+) => {
+  const qs = new URLSearchParams({
+    page: String(params.page ?? 1),
+  })
+
+  if (params.status && params.status !== 'all') {
+    qs.set('status', params.status)
+  }
+
+  if (params.search?.trim()) {
+    qs.set('search', params.search.trim())
+  }
+
   return request<{
     data: Order[]
     stats: AdminOrdersStats
     total: number
     totalPages: number
-  }>(`/orders?${qs}`)
+  }>(
+    `/orders?${qs.toString()}`,
+  )
+}
+
+
+export type AdminOrdersStats = {
+  total: number
+  pending: number
+  paid: number
+  confirmed: number
+  shipped: number
+  delivered: number
+  cancelled: number
+  refunded: number
 }

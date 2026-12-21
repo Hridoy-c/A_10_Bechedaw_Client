@@ -1,6 +1,9 @@
+
+import type { Metadata } from "next";
+import { connection } from "next/server";
+
 import AboutView from "@/components/public/about/AboutView";
 import { getHomeData } from "@/lib/api/home";
-import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "About Us | Bechedaw.com",
@@ -9,7 +12,9 @@ export const metadata: Metadata = {
 };
 
 export default async function AboutPage() {
-  // Real marketplace numbers; falls back to empty data (stats hidden) if the API is down.
+  // Load live marketplace statistics after the request arrives.
+  await connection();
+
   const { stats } = await getHomeData();
 
   return <AboutView stats={stats} />;
