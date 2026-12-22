@@ -3,28 +3,37 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import {
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   CircleAlertIcon,
   ImageOff,
+  Loader2Icon,
   MessageSquarePlus,
   ShoppingBagIcon,
   Star,
 } from 'lucide-react'
+import { toast } from 'sonner'
 
 import { formatDate, formatPrice } from '@/components/public/listing-details/format'
 import StarRating from '@/components/public/listing-details/star-rating'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { getMyOrders, type Order } from '@/lib/api/orders'
+import {
+  confirmDelivery,
+  getMyOrders,
+  type Order,
+} from '@/lib/api/orders'
 import type { Review } from '@/lib/api/reviews'
 import { cn } from '@/lib/utils'
 
 import ReviewModal from './review-modal'
 
 const STATUS_BADGE: Record<string, string> = {
+  pending: 'bg-amber-50 text-amber-800 ring-amber-200',
+  confirmed: 'bg-blue-50 text-blue-800 ring-blue-200',
+  shipped: 'bg-violet-50 text-violet-800 ring-violet-200',
   delivered: 'bg-emerald-50 text-emerald-800 ring-emerald-200',
-  paid: 'bg-primary-50 text-primary-800 ring-primary-200',
   cancelled: 'bg-ink-100 text-ink-700 ring-ink-200',
   refunded: 'bg-amber-50 text-amber-800 ring-amber-200',
 }
@@ -43,6 +52,7 @@ export default function BuyerOrdersPage() {
 
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null)
   const [modalOpen, setModalOpen] = useState(false)
+  const [confirmingId, setConfirmingId] = useState<string | null>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -94,6 +104,42 @@ export default function BuyerOrdersPage() {
     setSelectedOrder((current) =>
       current && current.id === orderId ? { ...current, review: null } : current,
     )
+  }
+
+  const handleConfirmDelivery = async (order: Order) => {
+    if (confirmingId) return
+
+    setConfirmingId(order.id)
+
+    try {
+      const { order: updated } = await confirmDelivery(order.id)
+
+      setOrders((current) =>
+        current.map((item) =>
+          item.id === order.id
+            ? {
+                ...item,
+                ...updated,
+                review: item.review,
+              }
+            : item,
+        ),
+      )
+
+      setSelectedOrder((current) =>
+        current && current.id === order.id
+          ? { ...current, ...updated, review: current.review }
+          : current,
+      )
+
+      toast.success('Delivery confirmed', {
+        description: 'You can now leave a review for this order.',
+      })
+    } catch (e) {
+      toast.error(errorMessage(e))
+    } finally {
+      setConfirmingId(null)
+    }
   }
 
   return (
@@ -172,6 +218,9 @@ export default function BuyerOrdersPage() {
           <ul className="space-y-4">
             {orders.map((order) => {
               const isDelivered = order.status === 'delivered'
+              const canConfirmDelivery =
+                order.status === 'shipped' && order.paymentStatus === 'paid'
+              const isConfirming = confirmingId === order.id
               const review = order.review ?? null
               const badgeClass =
                 STATUS_BADGE[order.status] ?? 'bg-ink-100 text-ink-700 ring-ink-200'
@@ -245,6 +294,22 @@ export default function BuyerOrdersPage() {
                     >
                       View listing
                     </Link>
+
+                    {canConfirmDelivery && (
+                      <Button
+                        type="button"
+                        onClick={() => handleConfirmDelivery(order)}
+                        disabled={Boolean(confirmingId)}
+                        className="h-10 rounded-xl bg-primary-700 px-4 text-xs font-semibold text-white hover:bg-primary-900 sm:text-sm"
+                      >
+                        {isConfirming ? (
+                          <Loader2Icon className="h-4 w-4 animate-spin" aria-hidden />
+                        ) : (
+                          <CheckCircle2 className="h-4 w-4" aria-hidden />
+                        )}
+                        {isConfirming ? 'Confirming...' : 'Confirm delivery'}
+                      </Button>
+                    )}
 
                     {isDelivered && !review && (
                       <Button

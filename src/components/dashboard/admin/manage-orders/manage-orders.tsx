@@ -184,15 +184,12 @@ export default function ManageOrders() {
         ),
       )
 
-      setStats((current) => ({
-        ...current,
-        paid: Math.max(0, current.paid - 1),
-        delivered: current.delivered + 1,
-      }))
-
       toast.success('Order marked as delivered', {
         description: order.title,
       })
+
+      // Status-scoped stats and the current list may both change after delivery.
+      setReloadKey((k) => k + 1)
     } catch (e) {
       toast.error(errorMessage(e))
     } finally {
