@@ -1,8 +1,6 @@
 import Link from 'next/link'
 import { ChevronRight, Layers3, Sparkles, Tag } from 'lucide-react'
 
-import { CATEGORIES, mockListings } from './mockListings'
-
 export default function PageHeader({
   listingCount,
   categoryCount,
@@ -59,11 +57,15 @@ export default function PageHeader({
 
           <div className="flex gap-3">
             <div className="min-w-28 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur">
-              <p className="font-heading text-xl font-semibold text-white">{mockListings.length}</p>
+              <p className="font-heading text-xl font-semibold text-white">
+                {listingCount === null ? '—' : listingCount.toLocaleString('en-US')}
+              </p>
               <p className="mt-0.5 text-xs text-ink-300">Live listings</p>
             </div>
             <div className="min-w-28 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur">
-              <p className="font-heading text-xl font-semibold text-white">{CATEGORIES.length}</p>
+              <p className="font-heading text-xl font-semibold text-white">
+                {categoryCount === null ? '—' : categoryCount.toLocaleString('en-US')}
+              </p>
               <p className="mt-0.5 flex items-center gap-1 text-xs text-ink-300">
                 <Layers3 className="h-3 w-3" aria-hidden />
                 Categories

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react'
 
-import { CATEGORY_META } from '@/components/public/browse-listings/mockListings'
+import { CATEGORY_META } from '@/components/public/browse-listings/listing-options'
 import {
   Dialog,
   DialogContent,

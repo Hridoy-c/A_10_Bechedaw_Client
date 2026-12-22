@@ -27,6 +27,7 @@ import {
   getListing,
   type ListingCondition,
   type ListingPayload,
+  type ListingStatus,
 } from '@/lib/api/listings'
 
 import { cn } from '@/lib/utils'
@@ -102,6 +103,7 @@ export default function ListingForm({
 
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
+  const [listingStatus, setListingStatus] = useState<ListingStatus | null>(null)
   const [submitted, setSubmitted] = useState(false)
   const [saving, setSaving] = useState(false)
   const [reloadKey, setReloadKey] = useState(0)
@@ -128,6 +130,7 @@ export default function ListingForm({
 
           const listing = listingResult.listing
 
+          setListingStatus(listing.status)
           setValues({
             title: listing.title,
             description: listing.description,
@@ -200,11 +203,22 @@ export default function ListingForm({
 
     try {
       if (isEdit && listingId) {
-        await updateListing(listingId, payload)
+        const result = await updateListing(listingId, payload)
+        const nextStatus = result.listing.status
 
-        toast.success('Listing updated', {
-          description: 'Your changes have been saved.',
-        })
+        if (nextStatus === 'pending' && (listingStatus === 'rejected' || listingStatus === 'approved')) {
+          toast.success('Listing submitted for review', {
+            description: 'Your changes were saved and the listing is pending admin approval.',
+          })
+        } else if (nextStatus === 'pending') {
+          toast.success('Changes saved', {
+            description: 'This listing remains pending admin review.',
+          })
+        } else {
+          toast.success('Listing updated', {
+            description: 'Your changes have been saved.',
+          })
+        }
       } else {
         await createListing(payload)
 
@@ -305,6 +319,31 @@ export default function ListingForm({
       {categories.length === 0 && (
         <div className="rounded-xl border border-secondary-300 bg-secondary-50 px-4 py-3 text-sm text-secondary-700">
           No active categories are available yet. Ask an administrator to add categories before creating a listing.
+        </div>
+      )}
+
+      {isEdit && listingStatus === 'rejected' && (
+        <div
+          role="status"
+          className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
+        >
+          <p className="font-semibold">This listing was rejected.</p>
+          <p className="mt-1">
+            Update the details below and save to resubmit it for admin review.
+          </p>
+        </div>
+      )}
+
+      {isEdit && listingStatus === 'approved' && (
+        <div className="rounded-xl border border-primary-100 bg-primary-50 px-4 py-3 text-sm text-primary-900">
+          This listing is currently approved. Saving changes will send it back to
+          pending admin review.
+        </div>
+      )}
+
+      {isEdit && listingStatus === 'pending' && (
+        <div className="rounded-xl border border-ink-200 bg-ink-50 px-4 py-3 text-sm text-ink-700">
+          This listing is pending admin review. Saving changes keeps it pending.
         </div>
       )}
 
@@ -482,7 +521,7 @@ export default function ListingForm({
             </p>
 
             <p className="mt-1.5 leading-relaxed">
-              New listings start as pending. An admin reviews them before buyers can see them.
+              New listings start as pending. An admin reviews them before buyers can see them. Editing an approved or rejected listing sends it back for review.
             </p>
           </div>
 
@@ -496,7 +535,11 @@ export default function ListingForm({
             {saving
               ? 'Saving...'
               : isEdit
-                ? 'Save changes'
+                ? listingStatus === 'rejected'
+                  ? 'Resubmit for review'
+                  : listingStatus === 'approved'
+                    ? 'Save & send for review'
+                    : 'Save changes'
                 : 'Create listing'}
           </Button>
         </aside>

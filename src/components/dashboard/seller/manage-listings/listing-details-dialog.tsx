@@ -49,6 +49,16 @@ export default function ListingDetailsDialog({ open, onOpenChange, listing }: Pr
               <ConditionBadge condition={listing.condition} />
             </div>
 
+            {listing.status === 'rejected' && (
+              <p
+                role="status"
+                className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700"
+              >
+                This listing was rejected. Choose Edit and resubmit after updating the
+                details so an admin can review it again.
+              </p>
+            )}
+
             <div className="grid gap-4 sm:grid-cols-2">
               <Detail label="Price" value={formatCurrency(listing.price)} />
               <Detail label="Category" value={listing.categoryName || '—'} />

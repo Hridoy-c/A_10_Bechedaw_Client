@@ -7,6 +7,7 @@ export type Category = {
   description: string | null
   image: string | null
   active: boolean
+  listingCount?: number
   createdAt: string | null
   updatedAt: string | null
 }

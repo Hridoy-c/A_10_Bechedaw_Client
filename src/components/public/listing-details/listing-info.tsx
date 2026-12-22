@@ -12,7 +12,7 @@ export default function ListingInfo({ listing }: { listing: ListingDetail }) {
   return (
     <div>
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs font-semibold uppercase tracking-wide text-primary-700">{listing.category}</span>
+        <span className="text-xs font-semibold uppercase tracking-wide text-primary-700">{listing.category || 'Uncategorized'}</span>
         <span
           className={cn(
             'rounded-full px-2.5 py-1 text-xs font-semibold',

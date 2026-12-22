@@ -5,7 +5,7 @@ import { toast } from 'sonner'
 import { ChevronDown, MapPin, Search, SlidersHorizontal, X } from 'lucide-react'
 
 import type { Filters, SetFilter } from './types'
-import { SORT_OPTIONS } from './mockListings'
+import { SORT_OPTIONS } from './listing-options'
 import { CONDITION_OPTIONS } from './filter-options'
 
 const control =

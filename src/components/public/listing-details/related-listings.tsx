@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { ArrowRight, PackageSearch } from 'lucide-react'
 
-import { CATEGORY_META } from '@/components/public/browse-listings/mockListings'
+import { CATEGORY_META } from '@/components/public/browse-listings/listing-options'
 import { cn } from '@/lib/utils'
 
 import { CONDITION_STYLES, formatPrice } from './format'
@@ -11,7 +11,7 @@ export default function RelatedListings({ items, category }: { items: RelatedLis
   return (
     <section aria-labelledby="related-heading">
       <h2 id="related-heading" className="font-heading text-xl font-semibold text-ink-900">
-        Similar in {category}
+        Similar in {category || 'this category'}
       </h2>
 
       {items.length === 0 ? (

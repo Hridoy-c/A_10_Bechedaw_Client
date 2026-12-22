@@ -6,6 +6,7 @@ import ListingGallery from "./listing-gallery";
 import ListingInfo from "./listing-info";
 import ListingReviews from "./listing-reviews";
 import ListingSpecs from "./listing-specs";
+import ListingViewTracker from "./listing-view-tracker";
 import RelatedListings from "./related-listings";
 import SellerCard from "./seller-card";
 import { StatusBanner } from "./listing-states";
@@ -23,6 +24,7 @@ export default function ListingDetailsView({
 
   return (
     <main className="bg-ink-50/60">
+      <ListingViewTracker listingId={listing.id} />
       <div className="mx-auto w-full max-w-7xl space-y-8 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
         <nav aria-label="Breadcrumb">
           <ol className="flex flex-wrap items-center gap-1.5 text-sm text-ink-500">

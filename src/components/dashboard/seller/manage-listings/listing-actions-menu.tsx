@@ -33,7 +33,7 @@ export default function ListingActionsMenu({ listing, onView, onEdit, onDelete }
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => onEdit(listing)}>
           <PencilIcon className="h-4 w-4" />
-          Edit
+          {listing.status === 'rejected' ? 'Edit & resubmit' : 'Edit'}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem variant="destructive" onClick={() => onDelete(listing)}>

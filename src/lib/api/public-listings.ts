@@ -52,6 +52,11 @@ export type PublicListingsResponse = {
   totalPages: number
 }
 
+export type PublicListingStats = {
+  listings: number
+  categories: number
+}
+
 const CONDITION_LABELS: Record<string, string> = {
   new: 'New',
   'like-new': 'Like New',
@@ -61,6 +66,17 @@ const CONDITION_LABELS: Record<string, string> = {
 
 export const conditionLabel = (value: string) => CONDITION_LABELS[value] ?? value
 
+export function getPublicListingStats() {
+  return requestApp<PublicListingStats>('/public/listings/stats')
+}
+
+export function trackListingView(id: string) {
+  return requestApp<{ views: number }>(
+    `/public/listings/${encodeURIComponent(id)}/view`,
+    { method: 'POST' },
+  )
+}
+
 /** Search, filter, sort and pagination all happen on the API. */
 export function getPublicListings(params: PublicListingParams = {}) {
   const qs = new URLSearchParams()
@@ -69,7 +85,6 @@ export function getPublicListings(params: PublicListingParams = {}) {
     const text = String(value).trim()
     if (text) qs.set(key, text)
   }
-  // কোনো limit না দিলে আগের মতো সব লিস্টিং আসবে (categories.ts এর count এর জন্য)
   if (!qs.has('limit')) qs.set('limit', '500')
 
   return requestApp<PublicListingsResponse>(`/public/listings?${qs}`)

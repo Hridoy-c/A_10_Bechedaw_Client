@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { toast } from "sonner";
-import { Eye, Heart, MapPin } from "lucide-react";
-
-
-import { CATEGORY_META } from "./mockListings";
-import type { Listing } from "./types";
 import Link from "next/link";
+import { toast } from "sonner";
+import { Eye, Heart, MapPin, Tag } from "lucide-react";
+
+import { CATEGORY_META } from "./listing-options";
+import { listingDetailsHref } from "./listing-link";
+import type { Listing } from "./types";
 
 const CONDITION_STYLES: Record<string, string> = {
   New: "bg-emerald-600 text-white",
@@ -29,7 +29,7 @@ export default function ListingCard({ listing, view = 'grid', saved: savedProp, 
   const saved = savedProp ?? localSaved
   const isList = view === "list";
   const meta = CATEGORY_META[listing.category as keyof typeof CATEGORY_META];
-  const Icon = meta?.icon;
+  const Icon = meta?.icon ?? Tag;
   const tint = meta?.tint ?? "bg-primary-50 text-primary-700";
 
   const toggleSaved = () => {
@@ -50,7 +50,7 @@ export default function ListingCard({ listing, view = 'grid', saved: savedProp, 
 
   return (
     <article
-      className={`group flex flex-col overflow-hidden rounded-3xl border border-ink-100 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-primary-200 hover:shadow-xl hover:shadow-primary-900/5 motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${
+      className={`group flex h-full flex-col overflow-hidden rounded-3xl border border-ink-100 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-primary-200 hover:shadow-xl hover:shadow-primary-900/5 motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${
         isList ? "sm:flex-row" : ""
       }`}
     >
@@ -76,9 +76,7 @@ export default function ListingCard({ listing, view = 'grid', saved: savedProp, 
             />
           ) : (
             <span className="flex h-20 w-20 items-center justify-center rounded-full bg-white/85 shadow-sm ring-1 ring-ink-100 transition duration-300 group-hover:scale-105 motion-reduce:transition-none">
-              {Icon ? (
-                <Icon className="h-9 w-9" strokeWidth={1.6} aria-hidden />
-              ) : null}
+              <Icon className="h-9 w-9" strokeWidth={1.6} aria-hidden />
             </span>
           )}
         </div>
@@ -132,46 +130,34 @@ export default function ListingCard({ listing, view = 'grid', saved: savedProp, 
       <div
         className={`flex flex-1 flex-col gap-1.5 px-5 pb-5 ${isList ? "pt-6 sm:pt-5" : "pt-7"}`}
       >
-        <p className="text-xs font-semibold uppercase tracking-wide text-primary-700">
-          {listing.category}
+        <p className="truncate text-xs font-semibold uppercase tracking-wide text-primary-700">
+          {listing.category || "Uncategorized"}
         </p>
         <h3 className="line-clamp-1 font-heading text-base font-semibold leading-snug text-ink-900">
           {listing.title}
         </h3>
-        <p className="line-clamp-2 text-sm leading-relaxed text-ink-500">
+        <p className="line-clamp-2 min-h-10 text-sm leading-relaxed text-ink-500">
           {listing.description}
         </p>
 
-        <p className="mt-1 flex items-center gap-1.5 text-sm text-ink-600">
+        <p className="mt-1 flex min-w-0 items-center gap-1.5 text-sm text-ink-600">
           <MapPin
             className="h-3.5 w-3.5 shrink-0 text-primary-600"
             aria-hidden
           />
-          {listing.location}
+          <span className="truncate">{listing.location || "Location not specified"}</span>
         </p>
 
-        <button
-          type="button"
-          onClick={() =>
-            toast.info("Listing details are coming soon.", {
-              description: listing.title,
-            })
-          }
+        <Link
+          href={listingDetailsHref(listing.id)}
+          aria-label={`View details for ${listing.title}`}
           className={`mt-3 inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-primary-700 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 ${
             isList ? "w-full sm:w-auto sm:self-start" : "w-full"
-          }`}
-        >
-        
-           <Link
-          href={`/browse-listings/${listing.id}`}
-          className={`mt-3 inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-primary-700 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 ${
-            isList ? 'w-full sm:w-auto sm:self-start' : 'w-full'
           }`}
         >
           <Eye className="h-4 w-4" aria-hidden />
           View details
         </Link>
-        </button>
       </div>
     </article>
   );

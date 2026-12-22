@@ -8,7 +8,7 @@ import { ArrowRight, Search, Tag, X } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { CATEGORY_META } from "@/components/public/browse-listings/mockListings";
+import { CATEGORY_META } from "@/components/public/browse-listings/listing-options";
 import type { Category } from "@/lib/categories";
 
 export const GRID = "grid gap-6 sm:grid-cols-2 lg:grid-cols-3";

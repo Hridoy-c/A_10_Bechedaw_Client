@@ -40,7 +40,10 @@ export default async function CategoryPage({ params }: PageProps) {
           { label: category.name },
         ]}
         stats={[
-          { label: "Active listings", value: listings.length.toLocaleString("en-US") },
+          {
+            label: "Active listings",
+            value: (category.approvedCount ?? 0).toLocaleString("en-US"),
+          },
         ]}
       />
 

@@ -15,7 +15,12 @@ import type { Filters, Listing } from '@/components/public/browse-listings/types
 import { useDebouncedValue } from '@/hooks/use-debounced-value'
 import { useWishlist } from '@/hooks/use-wishlist'
 import { getActiveCategories } from '@/lib/api/categories'
-import { getPublicListings, toBrowseListing } from '@/lib/api/public-listings'
+import {
+  getPublicListingStats,
+  getPublicListings,
+  toBrowseListing,
+  type PublicListingStats,
+} from '@/lib/api/public-listings'
 
 const PAGE_SIZE = 12
 const SORTS = ['newest', 'price-asc', 'price-desc', 'views']
@@ -74,7 +79,7 @@ export default function BrowseListingsView() {
   const [listings, setListings] = useState<Listing[]>([])
   const [total, setTotal] = useState(0)
   const [totalPages, setTotalPages] = useState(1)
-  const [catalogTotal, setCatalogTotal] = useState<number | null>(null)
+  const [stats, setStats] = useState<PublicListingStats | null>(null)
   const [categories, setCategories] = useState<CategoryOption[]>([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -86,14 +91,22 @@ export default function BrowseListingsView() {
   // টাইপ করার সময় প্রতি কীস্ট্রোকে API call না করে একটু থেমে করে
   const debounced = useDebouncedValue(filters)
 
-  // ক্যাটাগরির ড্রপডাউন
+  // ক্যাটাগরির ড্রপডাউন + হেডারের রিয়েল ডাটাবেজ কাউন্ট
   useEffect(() => {
     let cancelled = false
-    getActiveCategories()
-      .then((result) => {
-        if (!cancelled) setCategories(result.data.map(({ slug, name }) => ({ slug, name })))
-      })
-      .catch(() => {})
+    Promise.allSettled([getActiveCategories(), getPublicListingStats()]).then(
+      ([categoryResult, statsResult]) => {
+        if (cancelled) return
+        if (categoryResult.status === 'fulfilled') {
+          setCategories(
+            categoryResult.value.data.map(({ slug, name }) => ({ slug, name })),
+          )
+        }
+        if (statsResult.status === 'fulfilled') {
+          setStats(statsResult.value)
+        }
+      },
+    )
     return () => {
       cancelled = true
     }
@@ -136,7 +149,6 @@ export default function BrowseListingsView() {
           setListings(result.data.map(toBrowseListing))
           setTotal(result.total)
           setTotalPages(result.totalPages)
-          if (countActive(debounced) === 0) setCatalogTotal(result.total)
         })
         .catch((e: unknown) => {
           if (!cancelled) setLoadError(e instanceof Error ? e.message : 'Could not load listings.')
@@ -186,8 +198,10 @@ export default function BrowseListingsView() {
   return (
     <div className="min-h-screen bg-ink-50 text-ink-900 antialiased">
       <PageHeader
-        listingCount={loadError ? null : catalogTotal}
-        categoryCount={loadError ? null : categories.length}
+        listingCount={loadError ? null : (stats?.listings ?? null)}
+        categoryCount={
+          loadError ? null : (stats?.categories ?? (categories.length || null))
+        }
       />
       <FilterBar
         filters={filters}

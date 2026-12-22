@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { Search } from 'lucide-react'
 
 import ListingCard from '@/components/public/browse-listings/ListingCard'
-import { SORT_OPTIONS } from '@/components/public/browse-listings/mockListings'
+import { SORT_OPTIONS } from '@/components/public/browse-listings/listing-options'
 import type { Listing } from '@/components/public/browse-listings/types'
 import { Input } from '@/components/ui/input'
 import { useDebouncedValue } from '@/hooks/use-debounced-value'
