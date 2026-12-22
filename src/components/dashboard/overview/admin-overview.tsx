@@ -25,6 +25,7 @@ import { getAdminOverview, type ActivityType } from '@/lib/api/overview'
 
 import {
   DonutPanel,
+  ListingTrendsPanel,
   OrdersBarPanel,
   RevenuePanel,
   UserGrowthPanel,
@@ -32,9 +33,11 @@ import {
 import {
   EmptyBlock,
   ErrorState,
+  OrderStatusOverview,
   OverviewHeader,
   OverviewSkeleton,
   Panel,
+  PopularCategoriesPanel,
   QuickActions,
   RecentOrdersTable,
   StatCard,
@@ -132,7 +135,14 @@ export default function AdminOverview({ name, dateLabel }: { name: string; dateL
         <StatCard label="Total sellers" value={stats.totalSellers} icon={StoreIcon} tone="violet" href="/dashboard/admin/sellers" />
         <StatCard label="Total listings" value={stats.totalListings} icon={Package} tone="secondary" href="/dashboard/admin/listings" />
         <StatCard label="Total orders" value={stats.totalOrders} icon={ShoppingBag} tone="amber" href="/dashboard/admin/orders" />
-        <StatCard label="Total revenue" value={formatPrice(stats.totalRevenue)} icon={DollarSign} tone="emerald" href="/dashboard/admin/transactions" />
+        <StatCard
+          label="Total revenue"
+          value={formatPrice(stats.totalRevenue)}
+          icon={DollarSign}
+          tone="emerald"
+          hint={`${data.paymentSummary.successfulPayments.toLocaleString('en-BD')} successful payments`}
+          href="/dashboard/admin/transactions"
+        />
         <StatCard
           label="Pending applications"
           value={stats.pendingSellerApplications}
@@ -146,11 +156,11 @@ export default function AdminOverview({ name, dateLabel }: { name: string; dateL
         <RevenuePanel series={data.revenue} />
         <DonutPanel
           title="Payment status"
-          description="All checkout attempts"
-          centerLabel="payments"
+          description="Orders grouped by their payment status across all checkouts"
+          centerLabel="orders"
           items={[
             { key: 'paid', label: 'Paid', value: data.paymentStatus.paid, color: '#059669' },
-            { key: 'pending', label: 'Pending', value: data.paymentStatus.pending, color: '#d97706' },
+            { key: 'unpaid', label: 'Unpaid', value: data.paymentStatus.unpaid, color: '#d97706' },
             { key: 'failed', label: 'Failed', value: data.paymentStatus.failed, color: '#e11d48' },
             { key: 'refunded', label: 'Refunded', value: data.paymentStatus.refunded, color: '#7c3aed' },
           ]}
@@ -173,7 +183,25 @@ export default function AdminOverview({ name, dateLabel }: { name: string; dateL
         />
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[1fr_1.2fr]">
+      <div className="grid gap-6 xl:grid-cols-2">
+        <OrdersBarPanel
+          title="Monthly order trends"
+          description="Orders placed per month and their current status (last 6 months)"
+          data={data.monthlyOrders}
+        />
+        <ListingTrendsPanel data={data.monthlyListings} />
+      </div>
+
+      <OrderStatusOverview
+        counts={data.orderStatus}
+        href="/dashboard/admin/orders"
+        title="Order status distribution"
+        description="Orders by lifecycle status. Payment status is tracked separately."
+      />
+
+      <div className="grid gap-6 xl:grid-cols-3">
+        <PopularCategoriesPanel categories={data.popularCategories} />
+
         <Panel title="Pending actions" description="Items waiting for an admin decision.">
           <ul className="divide-y divide-ink-100">
             {pendingRows.map(({ label, value, href, icon: Icon }) => (

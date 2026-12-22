@@ -14,15 +14,18 @@ import {
   Star,
   Trash2,
   UserCog,
+  Wallet,
 } from 'lucide-react'
 
 import ReviewModal from '@/components/dashboard/buyer/orders/review-modal'
+import { ReviewCard } from '@/components/dashboard/reviews/review-card'
 import RemoveWishlistDialog from '@/components/dashboard/wishlist/remove-wishlist-dialog'
 import { formatDate, formatPrice } from '@/components/public/listing-details/format'
 import { Button } from '@/components/ui/button'
 import { removeFromWishlist } from '@/lib/actions/wishlist'
 import { getBuyerOverview } from '@/lib/api/overview'
 import type { Order } from '@/lib/api/orders'
+import type { Review } from '@/lib/api/reviews'
 import type { WishlistItem } from '@/lib/api/wishlist'
 
 import {
@@ -74,7 +77,7 @@ export default function BuyerOverview({ name, dateLabel }: { name: string; dateL
     return (
       <div className="space-y-6">
         {header}
-        <OverviewSkeleton cards={4} />
+        <OverviewSkeleton cards={5} />
       </div>
     )
   }
@@ -112,14 +115,18 @@ export default function BuyerOverview({ name, dateLabel }: { name: string; dateL
     }
   }
 
-  // A saved review removes the order from the reminder list, so it can't be reviewed twice.
-  const handleReviewSaved = (orderId: string) => {
+  // A saved review removes the order from the reminder list and adds the review to recent activity.
+  const handleReviewSaved = (orderId: string, review: Review) => {
     setData((current) =>
       current
         ? {
             ...current,
             reviewReminders: current.reviewReminders.filter((order) => order.id !== orderId),
             reviewReminderTotal: Math.max(0, current.reviewReminderTotal - 1),
+            recentReviews: [
+              review,
+              ...current.recentReviews.filter((item) => item.id !== review.id),
+            ].slice(0, 4),
           }
         : current,
     )
@@ -131,10 +138,25 @@ export default function BuyerOverview({ name, dateLabel }: { name: string; dateL
     <div className="space-y-6">
       {header}
 
-      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-5">
         <StatCard label="Total orders" value={stats.totalOrders} icon={ShoppingBag} tone="primary" href="/dashboard/buyer/orders" />
-        <StatCard label="Active orders" value={stats.activeOrders} icon={Clock3} tone="amber" hint="Paid, awaiting delivery" href="/dashboard/buyer/orders" />
-        <StatCard label="Completed orders" value={stats.completedOrders} icon={CheckCircle2} tone="emerald" href="/dashboard/buyer/orders" />
+        <StatCard
+          label="Total amount spent"
+          value={formatPrice(stats.totalSpent)}
+          icon={Wallet}
+          tone="emerald"
+          hint="Net of refunds"
+          href="/dashboard/buyer/orders"
+        />
+        <StatCard
+          label="Active orders"
+          value={stats.activeOrders}
+          icon={Clock3}
+          tone="amber"
+          hint="Pending, confirmed or shipped"
+          href="/dashboard/buyer/orders"
+        />
+        <StatCard label="Completed orders" value={stats.completedOrders} icon={CheckCircle2} tone="violet" hint="Delivered" href="/dashboard/buyer/orders" />
         <StatCard label="Wishlist items" value={stats.wishlistItems} icon={Heart} tone="rose" href="/dashboard/buyer/wishlist" />
       </div>
 
@@ -146,6 +168,26 @@ export default function BuyerOverview({ name, dateLabel }: { name: string; dateL
         viewAllHref="/dashboard/buyer/orders"
         emptyText="Explore verified listings and your purchases will appear here."
       />
+
+      <Panel
+        title="Recent reviews"
+        description="Your latest feedback on delivered orders."
+        action={<PanelLink href="/dashboard/buyer/reviews">View all reviews</PanelLink>}
+      >
+        {data.recentReviews.length === 0 ? (
+          <EmptyBlock
+            icon={Star}
+            title="No reviews yet"
+            text="Reviews you write for delivered orders will appear here."
+          />
+        ) : (
+          <ul className="grid gap-3 lg:grid-cols-2">
+            {data.recentReviews.map((review) => (
+              <ReviewCard key={review.id} review={review} showSeller />
+            ))}
+          </ul>
+        )}
+      </Panel>
 
       <div className="grid gap-6 xl:grid-cols-[1.3fr_1fr]">
         <Panel

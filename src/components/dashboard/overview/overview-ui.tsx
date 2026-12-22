@@ -22,7 +22,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { Skeleton } from '@/components/ui/skeleton'
-import type { OrderStatusCounts, OverviewOrder } from '@/lib/api/overview'
+import type { OrderStatusCounts, OverviewOrder, PopularCategory } from '@/lib/api/overview'
 import { cn } from '@/lib/utils'
 
 /* -------------------------------- header --------------------------------- */
@@ -211,8 +211,14 @@ export function OverviewSkeleton({ cards = 6 }: { cards?: number }) {
     <div className="space-y-6" role="status" aria-live="polite">
       <div
         className={cn(
-          'grid grid-cols-2 gap-4 lg:grid-cols-3',
-          cards >= 6 ? 'xl:grid-cols-6' : 'xl:grid-cols-4',
+          'grid grid-cols-2 gap-4',
+          cards >= 8
+            ? 'lg:grid-cols-4 2xl:grid-cols-8'
+            : cards >= 6
+              ? 'lg:grid-cols-3 xl:grid-cols-6'
+              : cards === 5
+                ? 'lg:grid-cols-3 xl:grid-cols-5'
+                : 'xl:grid-cols-4',
         )}
       >
         {Array.from({ length: cards }, (_, i) => (
@@ -255,9 +261,12 @@ export function QuickActions({ items }: { items: { label: string; href: string; 
 /* -------------------------------- badges ---------------------------------- */
 
 const STATUS_BADGE: Record<string, string> = {
+  unpaid: 'bg-amber-50 text-amber-800 ring-amber-200',
   paid: 'bg-primary-50 text-primary-800 ring-primary-200',
-  delivered: 'bg-emerald-50 text-emerald-800 ring-emerald-200',
   pending: 'bg-amber-50 text-amber-800 ring-amber-200',
+  confirmed: 'bg-blue-50 text-blue-800 ring-blue-200',
+  shipped: 'bg-sky-50 text-sky-800 ring-sky-200',
+  delivered: 'bg-emerald-50 text-emerald-800 ring-emerald-200',
   refunded: 'bg-violet-50 text-violet-800 ring-violet-200',
   cancelled: 'bg-ink-100 text-ink-700 ring-ink-200',
   failed: 'bg-rose-50 text-rose-800 ring-rose-200',
@@ -300,17 +309,28 @@ export function Thumb({ src, size = 'h-10 w-10' }: { src: string | null; size?: 
 /* ---------------------------- order status tiles --------------------------- */
 
 const ORDER_TILES: { key: keyof OrderStatusCounts; label: string; tone: string }[] = [
-  { key: 'pending', label: 'Pending payment', tone: 'text-amber-700' },
-  { key: 'paid', label: 'Paid · awaiting delivery', tone: 'text-primary-800' },
+  { key: 'pending', label: 'Pending', tone: 'text-amber-700' },
+  { key: 'confirmed', label: 'Confirmed', tone: 'text-blue-700' },
+  { key: 'shipped', label: 'Shipped', tone: 'text-sky-700' },
   { key: 'delivered', label: 'Delivered', tone: 'text-emerald-700' },
   { key: 'refunded', label: 'Refunded', tone: 'text-violet-700' },
   { key: 'cancelled', label: 'Cancelled', tone: 'text-ink-700' },
 ]
 
-export function OrderStatusOverview({ counts, href }: { counts: OrderStatusCounts; href: string }) {
+export function OrderStatusOverview({
+  counts,
+  href,
+  title = 'Order summary',
+  description,
+}: {
+  counts: OrderStatusCounts
+  href: string
+  title?: string
+  description?: string
+}) {
   return (
-    <Panel title="Order summary" action={<PanelLink href={href}>View orders</PanelLink>}>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+    <Panel title={title} description={description} action={<PanelLink href={href}>View orders</PanelLink>}>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         {ORDER_TILES.map((tile) => (
           <div key={tile.key} className="rounded-xl bg-ink-50/80 px-3.5 py-3">
             <p className="text-xs text-ink-500">{tile.label}</p>
@@ -360,7 +380,7 @@ export function RecentOrdersTable({
                 {variant !== 'seller' && <th className="px-4 py-3">Seller</th>}
                 <th className="px-4 py-3">Amount</th>
                 <th className="px-4 py-3">Order status</th>
-                {variant !== 'buyer' && <th className="px-4 py-3">Payment</th>}
+                <th className="px-4 py-3">Payment</th>
                 <th className="px-4 py-3">Date</th>
                 <th className="px-4 py-3 text-right">{variant === 'admin' ? 'Actions' : 'Details'}</th>
               </tr>
@@ -383,11 +403,9 @@ export function RecentOrdersTable({
                   <td className="px-4 py-3">
                     <StatusPill status={order.status} />
                   </td>
-                  {variant !== 'buyer' && (
-                    <td className="px-4 py-3">
-                      <StatusPill status={order.paymentStatus} />
-                    </td>
-                  )}
+                  <td className="px-4 py-3">
+                    <StatusPill status={order.paymentStatus} />
+                  </td>
                   <td className="px-4 py-3 text-xs text-ink-500">
                     {order.createdAt ? formatDate(order.createdAt) : '—'}
                   </td>
@@ -431,6 +449,59 @@ export function RecentOrdersTable({
             </tbody>
           </table>
         </div>
+      )}
+    </Panel>
+  )
+}
+
+/* ---------------------------- popular categories --------------------------- */
+
+export function PopularCategoriesPanel({
+  categories,
+  className,
+  title = 'Popular categories',
+  description = 'Approved listings grouped by category.',
+}: {
+  categories: PopularCategory[]
+  className?: string
+  title?: string
+  description?: string
+}) {
+  const max = Math.max(1, ...categories.map((category) => category.count))
+
+  return (
+    <Panel title={title} description={description} className={className}>
+      {categories.length === 0 ? (
+        <EmptyBlock title="No category data yet" text="Popular categories appear once approved listings are live." />
+      ) : (
+        <ol className="space-y-2.5">
+          {categories.map((category, index) => (
+            <li key={category.id} className="flex items-center gap-3">
+              <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-ink-50 text-xs font-bold text-ink-600">
+                {index + 1}
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center justify-between gap-2">
+                  <Link
+                    href={`/categories/${category.slug || category.id}`}
+                    className="truncate text-sm font-medium text-ink-800 hover:text-primary-800"
+                  >
+                    {category.name}
+                  </Link>
+                  <span className="shrink-0 text-xs font-semibold tabular-nums text-ink-600">
+                    {category.count.toLocaleString('en-BD')}
+                  </span>
+                </div>
+                <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-ink-100">
+                  <span
+                    className="block h-full rounded-full bg-primary-600"
+                    style={{ width: `${Math.max(4, Math.round((category.count / max) * 100))}%` }}
+                  />
+                </span>
+              </div>
+            </li>
+          ))}
+        </ol>
       )}
     </Panel>
   )

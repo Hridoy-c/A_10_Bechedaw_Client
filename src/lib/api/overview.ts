@@ -3,8 +3,43 @@ import type { Order } from '@/lib/api/orders'
 import type { Review, ReviewDistribution } from '@/lib/api/reviews'
 import type { WishlistItem } from '@/lib/api/wishlist'
 
-export type RevenuePoint = { label: string; revenue: number; orders: number }
+export type OrderStatus = 'pending' | 'confirmed' | 'shipped' | 'delivered' | 'cancelled' | 'refunded'
+export type PaymentStatus = 'unpaid' | 'paid' | 'failed' | 'refunded'
+
+export type RevenuePoint = { label: string; revenue: number; payments: number }
 export type RevenueSeries = Record<'daily' | 'weekly' | 'monthly', RevenuePoint[]>
+
+export type OrderStatusCounts = Record<OrderStatus, number>
+export type PaymentStatusCounts = Record<PaymentStatus, number>
+
+export type OrderTrendPoint = {
+  label: string
+  orders: number
+  active: number
+  delivered: number
+  inactive: number
+}
+
+export type ListingTrendPoint = {
+  label: string
+  listings: number
+  approved: number
+  pending: number
+  rejected: number
+  sold: number
+}
+
+export type PopularCategory = { id: string; name: string; slug: string; count: number }
+
+export type PaymentSummary = {
+  revenue: number
+  paidAmount: number
+  paidCount: number
+  refundedGross: number
+  refundedAmount: number
+  refundedCount: number
+  successfulPayments: number
+}
 
 export type OverviewOrder = {
   id: string
@@ -12,19 +47,11 @@ export type OverviewOrder = {
   title: string
   image: string | null
   total: number
-  status: string
-  paymentStatus: 'paid' | 'pending' | 'failed' | 'refunded'
+  status: OrderStatus
+  paymentStatus: PaymentStatus
   buyerName: string
   sellerName: string
   createdAt: string | null
-}
-
-export type OrderStatusCounts = {
-  pending: number
-  paid: number
-  delivered: number
-  refunded: number
-  cancelled: number
 }
 
 export type ListingCard = {
@@ -58,11 +85,16 @@ export type AdminOverview = {
     totalRevenue: number
     pendingSellerApplications: number
   }
+  paymentSummary: PaymentSummary
   revenue: RevenueSeries
-  ordersSeries: { label: string; successful: number; other: number }[]
+  ordersSeries: OrderTrendPoint[]
+  monthlyOrders: OrderTrendPoint[]
+  monthlyListings: ListingTrendPoint[]
   userGrowth: { label: string; users: number }[]
   listingStatus: { approved: number; pending: number; rejected: number; sold: number }
-  paymentStatus: { paid: number; pending: number; failed: number; refunded: number }
+  orderStatus: OrderStatusCounts
+  paymentStatus: PaymentStatusCounts
+  popularCategories: PopularCategory[]
   pending: {
     sellerApplications: number
     listings: number
@@ -86,11 +118,19 @@ export type SellerOverview = {
     totalListings: number
     activeListings: number
     pendingListings: number
+    soldListings: number
     totalOrders: number
     totalRevenue: number
+    pendingShipments: number
     totalReviews: number
   }
-  sales: { totalSales: number; completed: number; pending: number; cancelled: number; refunded: number }
+  sales: {
+    totalSales: number
+    completed: number
+    pendingShipments: number
+    cancelled: number
+    refunded: number
+  }
   orderStatus: OrderStatusCounts
   revenue: RevenueSeries
   recentListings: (ListingCard & { views: number; status: string; createdAt: string | null })[]
@@ -104,14 +144,21 @@ export type SellerOverview = {
 }
 
 export type BuyerOverview = {
-  stats: { totalOrders: number; activeOrders: number; completedOrders: number; wishlistItems: number }
+  stats: {
+    totalOrders: number
+    totalSpent: number
+    activeOrders: number
+    completedOrders: number
+    wishlistItems: number
+  }
   orderStatus: OrderStatusCounts
   recentOrders: OverviewOrder[]
+  recentReviews: Review[]
   wishlist: WishlistItem[]
   recommended: {
     featured: ListingCard[]
     recent: ListingCard[]
-    categories: { id: string; name: string; slug: string; count: number }[]
+    categories: PopularCategory[]
   }
   reviewReminders: Order[]
   reviewReminderTotal: number

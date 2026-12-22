@@ -9,13 +9,16 @@ import {
   Eye,
   ListChecks,
   Package,
+  PackageCheck,
   Pencil,
   PlusCircle,
   Receipt,
+  RotateCcw,
   ShoppingBag,
   Star,
   UserCog,
   XCircle,
+  Truck,
 } from 'lucide-react'
 
 import { RatingDistribution } from '@/components/dashboard/reviews/distribution'
@@ -85,7 +88,7 @@ export default function SellerOverview({ name, dateLabel }: { name: string; date
       dateLabel={dateLabel}
       badge={data && <VerificationBadge status={data.profile.sellerStatus} suspended={data.profile.suspended} />}
       bellHref="/dashboard/seller/sales"
-      bellCount={data?.sales.pending ?? 0}
+      bellCount={data?.sales.pendingShipments ?? 0}
     />
   )
 
@@ -93,7 +96,7 @@ export default function SellerOverview({ name, dateLabel }: { name: string; date
     return (
       <div className="space-y-6">
         {header}
-        <OverviewSkeleton />
+        <OverviewSkeleton cards={8} />
       </div>
     )
   }
@@ -110,29 +113,32 @@ export default function SellerOverview({ name, dateLabel }: { name: string; date
   const { stats, sales, reviews } = data
 
   const salesTiles = [
-    { label: 'Total sales', value: sales.totalSales, icon: DollarSign, cls: 'bg-primary-50 text-primary-700' },
+    { label: 'Successful payments', value: sales.totalSales, icon: DollarSign, cls: 'bg-primary-50 text-primary-700' },
     { label: 'Completed orders', value: sales.completed, icon: CheckCircle2, cls: 'bg-emerald-50 text-emerald-700' },
-    { label: 'Pending orders', value: sales.pending, icon: Clock3, cls: 'bg-amber-50 text-amber-700' },
+    { label: 'Pending shipments', value: sales.pendingShipments, icon: Clock3, cls: 'bg-amber-50 text-amber-700' },
     { label: 'Cancelled orders', value: sales.cancelled, icon: XCircle, cls: 'bg-rose-50 text-rose-700' },
+    { label: 'Refunded orders', value: sales.refunded, icon: RotateCcw, cls: 'bg-violet-50 text-violet-700' },
   ]
 
   return (
     <div className="space-y-6">
       {header}
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 2xl:grid-cols-8">
         <StatCard label="Total listings" value={stats.totalListings} icon={Package} tone="primary" href="/dashboard/seller/listings" />
         <StatCard label="Active listings" value={stats.activeListings} icon={CheckCircle2} tone="emerald" href="/dashboard/seller/listings" />
         <StatCard label="Pending listings" value={stats.pendingListings} icon={Clock3} tone="amber" href="/dashboard/seller/listings" />
-        <StatCard label="Total orders" value={stats.totalOrders} icon={ShoppingBag} tone="violet" href="/dashboard/seller/sales" />
-        <StatCard label="Total revenue" value={formatPrice(stats.totalRevenue)} icon={DollarSign} tone="secondary" href="/dashboard/seller/sales" />
-        <StatCard label="Total reviews" value={stats.totalReviews} icon={Star} tone="rose" href="/dashboard/seller/reviews" />
+        <StatCard label="Sold listings" value={stats.soldListings} icon={PackageCheck} tone="violet" href="/dashboard/seller/listings" />
+        <StatCard label="Total orders" value={stats.totalOrders} icon={ShoppingBag} tone="primary" href="/dashboard/seller/sales" />
+        <StatCard label="Total sales revenue" value={formatPrice(stats.totalRevenue)} icon={DollarSign} tone="secondary" href="/dashboard/seller/sales" />
+        <StatCard label="Pending shipments" value={stats.pendingShipments} icon={Truck} tone="rose" href="/dashboard/seller/sales" />
+        <StatCard label="Total reviews" value={stats.totalReviews} icon={Star} tone="amber" href="/dashboard/seller/reviews" />
       </div>
 
       <div className="grid gap-6 xl:grid-cols-[1.6fr_1fr]">
         <RevenuePanel series={data.revenue} />
 
-        <Panel title="Sales analytics" description="Based on your real orders">
+        <Panel title="Sales analytics" description="Based on verified payments and order statuses">
           <div className="grid grid-cols-2 gap-3">
             {salesTiles.map(({ label, value, icon: Icon, cls }) => (
               <div key={label} className="rounded-xl border border-ink-100 p-3.5">
@@ -146,13 +152,18 @@ export default function SellerOverview({ name, dateLabel }: { name: string; date
           </div>
           {sales.refunded > 0 && (
             <p className="mt-3 text-xs text-ink-500">
-              {sales.refunded} refunded {sales.refunded === 1 ? 'order is' : 'orders are'} excluded from revenue.
+              {sales.refunded} refunded {sales.refunded === 1 ? 'order has' : 'orders have'} refunded amounts excluded
+              from revenue.
             </p>
           )}
         </Panel>
       </div>
 
-      <OrderStatusOverview counts={data.orderStatus} href="/dashboard/seller/sales" />
+      <OrderStatusOverview
+        counts={data.orderStatus}
+        href="/dashboard/seller/sales"
+        description="Orders received by lifecycle status. Payment status is tracked separately."
+      />
 
       <Panel
         title="My recent listings"
