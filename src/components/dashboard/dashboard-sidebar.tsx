@@ -23,6 +23,7 @@ import {
   StoreIcon,
   TagIcon,
   TagsIcon,
+  TruckIcon,
   UserCogIcon,
   UsersIcon,
 } from "lucide-react";
@@ -75,7 +76,7 @@ export const menuItemsByRole: Record<Role, MenuItem[]> = {
     { label: "My Reviews", href: "/dashboard/buyer/reviews", icon: StarIcon },
     {
       label: "Become a Seller",
-      href: "/register",
+      href: "/become-seller",
       icon: StoreIcon,
     },
     {
@@ -103,6 +104,11 @@ export const menuItemsByRole: Record<Role, MenuItem[]> = {
       icon: PlusCircleIcon,
     },
     { label: "My Sales", href: "/dashboard/seller/sales", icon: ReceiptIcon },
+    {
+      label: "Pending Shipments",
+      href: "/dashboard/seller/pending-shipments",
+      icon: TruckIcon,
+    },
     {
       label: "Customer Reviews",
       href: "/dashboard/seller/reviews",

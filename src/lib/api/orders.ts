@@ -28,6 +28,14 @@ export type OrderDelivery = {
   postalCode?: string
   address?: string
   instructions?: string | null
+  note?: string | null
+}
+
+export type OrderSeller = {
+  id: string
+  name: string
+  businessName: string | null
+  image: string | null
 }
 
 export type Order = {
@@ -55,6 +63,7 @@ export type Order = {
 
   buyerName?: string
   sellerName?: string
+  seller?: OrderSeller | null
   review?: Review | null
 }
 
@@ -84,6 +93,14 @@ export const getOrderBySession = (sessionId: string) =>
 export const getMyOrders = (page = 1) =>
   requestApp<OrdersResponse>(
     `/orders/my?page=${page}`,
+  )
+
+/**
+ * Buyer: Get one own order with seller and review details.
+ */
+export const getMyOrder = (orderId: string) =>
+  requestApp<OrderActionResponse>(
+    `/orders/my/${encodeURIComponent(orderId)}`,
   )
 
 /**

@@ -33,7 +33,7 @@ export const ABOUT_FAQS: readonly FaqItem[] = [
     id: "reviews",
     question: "When can I leave a review?",
     answer:
-      "Once the seller has marked your order as delivered, you can write a review from My Orders. Reviews are linked to real orders.",
+      "Once the seller has shipped your paid order, confirm delivery from My Orders and then write a review. Reviews are linked to real orders.",
   },
 ];
 
@@ -42,7 +42,7 @@ export const CONTACT_FAQS: readonly FaqItem[] = [
     id: "track-order",
     question: "How do I track my order?",
     answer:
-      "Sign in and open Dashboard → My Orders. A paid order is waiting for delivery; once the seller marks it delivered you can leave a review.",
+      "Sign in and open Dashboard → My Orders. You can confirm delivery after the seller marks a paid order as shipped, and then leave a review once the order is delivered.",
   },
   {
     id: "refunds",

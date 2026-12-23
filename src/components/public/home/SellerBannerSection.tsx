@@ -45,7 +45,7 @@ export default function SellerBannerSection() {
                 Explore listings
               </Link>
               <Link
-                href="/register"
+                href="/become-seller"
                 className={cn(
                   buttonVariants({ variant: 'default', size: 'lg' }),
                   'h-12 rounded-xl bg-secondary-300 px-7 text-sm font-bold text-ink-900 hover:bg-secondary-200',

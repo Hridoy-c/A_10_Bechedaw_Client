@@ -74,7 +74,7 @@ export default function FeaturedListingsSection({ listings }: { listings: HomeLi
             <p className="mt-1 max-w-sm text-sm text-ink-600">
               Approved listings will appear here as soon as sellers publish them.
             </p>
-            <Link href="/register" className="btn-primary mt-5">
+            <Link href="/become-seller" className="btn-primary mt-5">
               Become a seller
             </Link>
           </div>

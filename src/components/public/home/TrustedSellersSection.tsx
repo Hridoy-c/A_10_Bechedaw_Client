@@ -18,7 +18,7 @@ export default function TrustedSellersSection({ sellers }: { sellers: HomeSeller
           eyebrow="Community"
           title="Verified sellers you can rely on"
           text="Approved sellers with active listings, ranked by buyer reviews."
-          href="/register"
+          href="/become-seller"
           cta="Apply as a seller"
         />
 

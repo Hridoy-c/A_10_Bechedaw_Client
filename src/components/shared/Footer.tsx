@@ -14,7 +14,7 @@ const FOOTER_GROUPS = [
   {
     heading: "Account",
     links: [
-      { href: "/register", label: "Start selling" },
+      { href: "/become-seller", label: "Start selling" },
       { href: "/login", label: "Sign in" },
       { href: "/register", label: "Create account" },
     ],
@@ -24,6 +24,7 @@ const FOOTER_GROUPS = [
     links: [
       { href: "/about", label: "About us" },
       { href: "/contact", label: "Contact" },
+      { href: "/terms", label: "Terms & Conditions" },
     ],
   },
 ] as const;
@@ -93,6 +94,12 @@ export default function Footer() {
               className="hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary-300"
             >
               Contact
+            </Link>
+            <Link
+              href="/terms"
+              className="hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary-300"
+            >
+              Terms &amp; Conditions
             </Link>
           </div>
         </div>

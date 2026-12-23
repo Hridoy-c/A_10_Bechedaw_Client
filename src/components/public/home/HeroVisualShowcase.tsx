@@ -32,7 +32,7 @@ export default function HeroVisualShowcase({ items }: { items: HomeListing[] }) 
         <p className="mt-1 max-w-xs text-sm text-ink-600">
           Be the first to list something and reach buyers across Bangladesh.
         </p>
-        <Link href="/register" className="btn-primary mt-5">
+        <Link href="/become-seller" className="btn-primary mt-5">
           Start selling
         </Link>
       </div>

@@ -2,7 +2,7 @@
 import type { Metadata } from 'next'
 
 import SellerSalesPage from '@/components/dashboard/seller/sales/seller-sales-page'
-import { requireDashboardRole } from '@/lib/dashboard-session'
+import { requireApprovedSeller } from '@/lib/dashboard-session'
 
 export const metadata: Metadata = {
   title: 'Seller Sales | Bechedaw',
@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 }
 
 export default async function SellerSalesRoute() {
-  await requireDashboardRole('seller')
+  await requireApprovedSeller()
 
   return <SellerSalesPage />
 }

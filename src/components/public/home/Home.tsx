@@ -118,7 +118,7 @@ export default function Hero({ data }: { data: HomeData }) {
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
                 <Link
-                  href="/register"
+                  href="/become-seller"
                   className={cn(
                     buttonVariants({ variant: 'outline', size: 'lg' }),
                     'h-12 rounded-xl border-ink-200 bg-white px-7 text-sm font-semibold text-ink-900 hover:border-primary-600 hover:text-primary-800',

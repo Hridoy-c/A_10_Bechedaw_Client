@@ -289,6 +289,12 @@ export default function BuyerOrdersPage() {
                   {/* Actions */}
                   <div className="flex shrink-0 flex-wrap items-center gap-2.5 sm:justify-end">
                     <Link
+                      href={`/dashboard/buyer/orders/${order.id}`}
+                      className="inline-flex h-10 items-center rounded-xl bg-primary-700 px-4 text-xs font-semibold text-white transition-colors hover:bg-primary-800 sm:text-sm"
+                    >
+                      Order details
+                    </Link>
+                    <Link
                       href={`/browse-listings/${order.listingId}`}
                       className="inline-flex h-10 items-center rounded-xl border border-ink-200 bg-white px-4 text-xs font-semibold text-ink-700 transition-colors hover:border-primary-600 hover:text-primary-800 sm:text-sm"
                     >

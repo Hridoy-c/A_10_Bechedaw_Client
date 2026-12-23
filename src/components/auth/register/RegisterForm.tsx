@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ChangeEvent, type FormEvent } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
@@ -21,6 +22,11 @@ import {
   submitSellerApplication,
   type SellerApplicationPayload,
 } from "@/lib/api/seller-application";
+import {
+  SELLER_DOCUMENT_TYPES as DOCUMENT_TYPES,
+  isValidSellerDocument,
+  readFileAsDataUrl,
+} from "@/lib/seller-application-form";
 import { cn } from "@/lib/utils";
 import Field from "../Field";
 import SocialButtons from "../SocialButtons";
@@ -79,8 +85,6 @@ const STEP_FIELDS: Record<StepId, RegisterFieldName[]> = {
 };
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const DOCUMENT_TYPES = ["application/pdf", "image/png", "image/jpeg", "image/webp"];
-const MAX_DOCUMENT_BYTES = 5 * 1024 * 1024;
 
 const INITIAL_VALUES: RegisterValues = {
   role: "",
@@ -156,15 +160,6 @@ function validateRegister(values: RegisterValues): RegisterErrors {
 
 const errorMessage = (error: unknown, fallback: string) =>
   error instanceof Error ? error.message : fallback;
-
-function readFile(file: File) {
-  return new Promise<string>((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result));
-    reader.onerror = () => reject(new Error(`Could not read ${file.name}.`));
-    reader.readAsDataURL(file);
-  });
-}
 
 function FieldError({ id, message }: { id?: string; message?: string }) {
   if (!message) return null;
@@ -248,7 +243,7 @@ export default function RegisterForm({
     event.target.value = "";
     if (!file) return;
 
-    if (!DOCUMENT_TYPES.includes(file.type) || file.size > MAX_DOCUMENT_BYTES) {
+    if (!isValidSellerDocument(file)) {
       setValue({ document: null, documentName: "" });
       toast.error("Use a PDF, PNG, JPEG or WEBP document of 5MB or less.");
       markTouched("document");
@@ -256,7 +251,7 @@ export default function RegisterForm({
     }
 
     try {
-      setValue({ document: await readFile(file), documentName: file.name });
+      setValue({ document: await readFileAsDataUrl(file), documentName: file.name });
     } catch (error) {
       toast.error(errorMessage(error, "Could not read that document."));
     } finally {
@@ -640,19 +635,29 @@ export default function RegisterForm({
             </div>
 
             <div className="space-y-1">
-              <label className="flex cursor-pointer items-start gap-2.5 text-sm text-ink-700">
+              <div className="flex items-start gap-2.5 text-sm text-ink-700">
                 <input
                   type="checkbox"
+                  aria-labelledby="register-terms-label"
+                  aria-invalid={Boolean(visibleError("termsAccepted"))}
                   checked={values.termsAccepted}
                   onChange={(e) => setValue({ termsAccepted: e.target.checked })}
                   onBlur={() => markTouched("termsAccepted")}
                   className="mt-0.5 h-4 w-4 rounded border-ink-300 accent-primary-700"
                 />
-                <span className="leading-snug">
-                  I accept the Terms &amp; Conditions and confirm the information
-                  above is accurate.
-                </span>
-              </label>
+                <p id="register-terms-label" className="leading-snug">
+                  I accept the{' '}
+                  <Link
+                    href="/terms"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-primary-700 underline underline-offset-4"
+                  >
+                    Terms &amp; Conditions
+                  </Link>{' '}
+                  and confirm the information above is accurate.
+                </p>
+              </div>
               <FieldError message={visibleError("termsAccepted")} />
             </div>
           </div>

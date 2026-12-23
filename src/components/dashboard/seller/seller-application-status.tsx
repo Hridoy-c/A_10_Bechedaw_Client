@@ -224,8 +224,8 @@ export default function SellerApplicationStatusView() {
               {loggingOut ? "Logging out…" : "Logout"}
             </Button>
             {!application && (
-              <Button render={<Link href="/register" />}>
-                Start seller registration
+              <Button render={<Link href="/become-seller" />}>
+                Start seller application
               </Button>
             )}
           </div>
