@@ -388,7 +388,7 @@ export default function RegisterForm({
               <legend className="text-[13px] font-semibold text-ink-800">
                 How will you use Bechedaw?
               </legend>
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid gap-2.5 sm:grid-cols-2">
                 {ROLES.map(({ value, title, text, icon: Icon }) => {
                   const selected = values.role === value;
 
@@ -427,7 +427,7 @@ export default function RegisterForm({
                         <span className="block text-sm font-bold text-ink-900">
                           {title}
                         </span>
-                        <span className="block truncate text-[11px] leading-tight text-ink-500">
+                        <span className="block text-[11px] leading-snug text-ink-500">
                           {text}
                         </span>
                       </span>

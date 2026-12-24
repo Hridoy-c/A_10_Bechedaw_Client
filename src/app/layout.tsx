@@ -44,7 +44,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} ${jakarta.variable} ${hind.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}
+      <body suppressHydrationWarning className="min-h-full flex flex-col">{children}
 
         <Toaster richColors position="top-right" />
       </body>

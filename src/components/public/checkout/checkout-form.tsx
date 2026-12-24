@@ -278,7 +278,7 @@ export default function CheckoutForm({
     <form
       noValidate
       onSubmit={handleSubmit}
-      className="space-y-6"
+      className="min-w-0 space-y-6"
     >
       {/* Delivery information */}
       <section className="space-y-4 rounded-2xl border border-ink-100 bg-white p-5 shadow-sm sm:p-6">

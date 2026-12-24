@@ -36,25 +36,25 @@ export default function ListingInfo({ listing }: { listing: ListingDetail }) {
       </p>
 
       <dl className="mt-5 grid grid-cols-2 gap-3 text-sm">
-        <div className="flex items-center gap-2 text-ink-600">
+        <div className="flex min-w-0 items-center gap-2 text-ink-600">
           <MapPin className="h-4 w-4 shrink-0 text-primary-600" aria-hidden />
           <dt className="sr-only">Location</dt>
-          <dd>{listing.location}</dd>
+          <dd className="min-w-0 break-words">{listing.location}</dd>
         </div>
-        <div className="flex items-center gap-2 text-ink-600">
+        <div className="flex min-w-0 items-center gap-2 text-ink-600">
           <CalendarDays className="h-4 w-4 shrink-0 text-primary-600" aria-hidden />
           <dt className="sr-only">Posted</dt>
-          <dd title={formatDate(listing.postedAt)}>Posted {timeAgo(listing.postedAt)}</dd>
+          <dd className="min-w-0" title={formatDate(listing.postedAt)}>Posted {timeAgo(listing.postedAt)}</dd>
         </div>
-        <div className="flex items-center gap-2 text-ink-600">
+        <div className="flex min-w-0 items-center gap-2 text-ink-600">
           <Eye className="h-4 w-4 shrink-0 text-primary-600" aria-hidden />
           <dt className="sr-only">Views</dt>
-          <dd>{listing.views.toLocaleString('en-BD')} views</dd>
+          <dd className="min-w-0">{listing.views.toLocaleString('en-BD')} views</dd>
         </div>
-        <div className="flex items-center gap-2 text-ink-600">
+        <div className="flex min-w-0 items-center gap-2 text-ink-600">
           <Tag className="h-4 w-4 shrink-0 text-primary-600" aria-hidden />
           <dt className="sr-only">Listing number</dt>
-          <dd>Listing #{listing.id}</dd>
+          <dd className="min-w-0 break-all">Listing #{listing.id}</dd>
         </div>
       </dl>
     </div>

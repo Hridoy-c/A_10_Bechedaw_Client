@@ -120,10 +120,10 @@ export function StatCard({
   href?: string
 }) {
   const body = (
-    <div className="flex h-full items-start gap-3.5 rounded-2xl border border-ink-100 bg-white p-4 shadow-xs transition-colors hover:border-ink-200">
+    <div className="flex h-full flex-col gap-2.5 rounded-2xl border border-ink-100 bg-white p-3.5 shadow-xs transition-colors hover:border-ink-200 sm:flex-row sm:items-start sm:gap-3.5 sm:p-4">
       <span
         className={cn(
-          'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl',
+          'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl sm:h-11 sm:w-11',
           TONES[tone],
         )}
       >
@@ -131,16 +131,16 @@ export function StatCard({
       </span>
 
       <div className="min-w-0">
-        <p className="truncate text-xs font-medium text-ink-500">{label}</p>
+        <p className="text-xs font-medium leading-snug text-ink-500">{label}</p>
 
-        <p className="mt-1 truncate font-heading text-xl font-bold tabular-nums text-ink-900 sm:text-2xl">
+        <p className="mt-1 break-words font-heading text-xl font-bold tabular-nums text-ink-900 sm:text-2xl">
           {typeof value === 'number'
             ? value.toLocaleString('en-BD')
             : value}
         </p>
 
         {hint && (
-          <p className="mt-0.5 truncate text-xs text-ink-500">{hint}</p>
+          <p className="mt-0.5 break-words text-xs leading-snug text-ink-500">{hint}</p>
         )}
       </div>
     </div>

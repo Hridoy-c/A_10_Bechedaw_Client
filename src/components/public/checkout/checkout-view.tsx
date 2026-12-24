@@ -136,7 +136,7 @@ export default function CheckoutView({ listing, buyer }: Props) {
               />
 
               {/* On mobile the summary shows first; on desktop it is the right column. */}
-              <aside className="order-first space-y-4 lg:sticky lg:top-24 lg:order-none">
+              <aside className="order-first min-w-0 space-y-4 lg:sticky lg:top-24 lg:order-none">
                 <section className="rounded-2xl border border-ink-100 bg-white p-5 shadow-sm sm:p-6">
                   <h2 className="font-heading text-lg font-semibold text-ink-900">
                     Order summary
