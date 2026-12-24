@@ -35,6 +35,17 @@ export type HomeSeller = {
   reviewCount: number
 }
 
+export type HomeTestimonial = {
+  id: string
+  author: string
+  authorImage: string | null
+  rating: number
+  comment: string
+  date: string | null
+  productName: string | null
+  productImage: string | null
+}
+
 export type HomeData = {
   stats: { listings: number; categories: number; sellers: number; delivered: number }
   categories: HomeCategory[]
@@ -43,6 +54,7 @@ export type HomeData = {
   popular: HomeListing | null
   budget: { under5k: number; under20k: number; under50k: number }
   sellers: HomeSeller[]
+  testimonials: HomeTestimonial[]
 }
 
 export const EMPTY_HOME: HomeData = {
@@ -53,6 +65,7 @@ export const EMPTY_HOME: HomeData = {
   popular: null,
   budget: { under5k: 0, under20k: 0, under50k: 0 },
   sellers: [],
+  testimonials: [],
 }
 
 /** One request for the whole home page. Falls back to empty data if the API is down. */

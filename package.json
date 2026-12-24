@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test src/components/public/browse-listings/listing-link.test.mjs src/lib/auth-redirect.test.mjs src/lib/seller-application-form.test.mjs src/lib/seller-application-state.test.mjs src/lib/order-display.test.mjs src/lib/seller-shipments.test.mjs src/lib/terms-content.test.mjs src/lib/phase5-routes.test.mjs"
+    "test": "node --test src/components/public/browse-listings/listing-link.test.mjs src/lib/auth-redirect.test.mjs src/lib/seller-application-form.test.mjs src/lib/seller-application-state.test.mjs src/lib/order-display.test.mjs src/lib/seller-shipments.test.mjs src/lib/terms-content.test.mjs src/lib/phase5-routes.test.mjs src/lib/assignment10.test.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

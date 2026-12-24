@@ -28,6 +28,7 @@ export type AdminListing = {
     businessName: string
   } | null
   status: string
+  rejectionReason: string | null
   isFeatured: boolean
   views: number
   createdAt: string | null
@@ -108,7 +109,7 @@ export const getAdminListings = (query: AdminQuery = {}) =>
 
 export const updateAdminListing = (
   id: string,
-  payload: { status?: string; isFeatured?: boolean },
+  payload: { status?: string; rejectionReason?: string | null; isFeatured?: boolean },
 ) =>
   requestApp<{ listing: AdminListing }>(`/admin/listings/${id}`, {
     method: 'PATCH',

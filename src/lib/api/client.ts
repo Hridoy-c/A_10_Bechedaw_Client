@@ -27,7 +27,10 @@ export async function getAuthToken(): Promise<string | null> {
   try {
     const { data, error } = await authClient.token()
     if (error || !data?.token) {
-      console.error('[auth] could not get token:', error)
+      // 401 মানে ইউজার লগইন করা নেই, এটা error না
+      if (error?.status !== 401) {
+        console.error('[auth] could not get token:', error ?? 'empty token')
+      }
       cached = null
       return null
     }

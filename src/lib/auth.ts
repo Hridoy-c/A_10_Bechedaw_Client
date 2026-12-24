@@ -1,4 +1,3 @@
-
 import { betterAuth } from "better-auth";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { jwt } from "better-auth/plugins";
@@ -33,13 +32,11 @@ const db = client.db("Bechedaw");
 // --------------------------------------------------
 
 const googleEnabled = Boolean(
-  process.env.GOOGLE_CLIENT_ID &&
-    process.env.GOOGLE_CLIENT_SECRET
+  process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET,
 );
 
 const githubEnabled = Boolean(
-  process.env.GITHUB_CLIENT_ID &&
-    process.env.GITHUB_CLIENT_SECRET
+  process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET,
 );
 
 const baseURL = process.env.BETTER_AUTH_URL;
@@ -148,7 +145,7 @@ export const auth = betterAuth({
     sendResetPassword: async ({ user, url }) => {
       if (!resend || !resendFromEmail) {
         console.error(
-          "Password reset email was not sent. Configure RESEND_API_KEY and RESEND_FROM_EMAIL."
+          "Password reset email was not sent. Configure RESEND_API_KEY and RESEND_FROM_EMAIL.",
         );
         return;
       }

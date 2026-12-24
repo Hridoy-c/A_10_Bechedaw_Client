@@ -69,6 +69,11 @@ export const menuItemsByRole: Record<Role, MenuItem[]> = {
       icon: ShoppingBagIcon,
     },
     {
+      label: "Payment History",
+      href: "/dashboard/buyer/payments",
+      icon: ReceiptIcon,
+    },
+    {
       label: "My Wishlist",
       href: "/dashboard/buyer/wishlist",
       icon: HeartIcon,

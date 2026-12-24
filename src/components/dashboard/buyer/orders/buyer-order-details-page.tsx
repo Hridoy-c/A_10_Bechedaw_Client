@@ -15,6 +15,7 @@ import {
   MessageSquarePlus,
   Package,
   Phone,
+  ReceiptIcon,
   RefreshCw,
   Star,
   Store,
@@ -52,6 +53,7 @@ import {
 } from '@/lib/order-display'
 import { cn } from '@/lib/utils'
 
+import ReceiptDialog from '@/components/dashboard/buyer/payments/receipt-dialog'
 import ReviewModal from './review-modal'
 
 const errorMessage = (error: unknown) =>
@@ -148,6 +150,7 @@ export default function BuyerOrderDetailsPage({ orderId }: { orderId: string }) 
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [confirming, setConfirming] = useState(false)
   const [reviewOpen, setReviewOpen] = useState(false)
+  const [receiptOpen, setReceiptOpen] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -647,6 +650,25 @@ export default function BuyerOrderDetailsPage({ orderId }: { orderId: string }) 
               Payment status is confirmed securely by the backend after Stripe
               processes the payment.
             </p>
+
+            {order.paymentStatus === 'paid' && (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setReceiptOpen(true)}
+                className="mt-4 h-10 w-full rounded-xl"
+              >
+                <ReceiptIcon className="h-4 w-4" aria-hidden />
+                View payment receipt
+              </Button>
+            )}
+
+            {order.paymentStatus !== 'paid' && (
+              <p className="mt-3 text-xs text-ink-500">
+                A payment receipt summary becomes available after the backend
+                confirms this order as paid.
+              </p>
+            )}
           </section>
         </div>
       </div>
@@ -692,6 +714,8 @@ export default function BuyerOrderDetailsPage({ orderId }: { orderId: string }) 
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <ReceiptDialog open={receiptOpen} onOpenChange={setReceiptOpen} orderId={order.id} />
 
       <ReviewModal
         key={`${order.id}-${review?.id ?? 'new'}-${reviewOpen}`}

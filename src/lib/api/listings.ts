@@ -14,6 +14,7 @@ export type SellerListing = {
   location: string
   images: string[]
   status: ListingStatus
+  rejectionReason: string | null
   views: number
   createdAt: string
   updatedAt: string

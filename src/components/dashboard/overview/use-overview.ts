@@ -1,11 +1,13 @@
+
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
-const errorMessage = (e: unknown) =>
-  e instanceof Error ? e.message : 'Something went wrong. Please try again.'
+const errorMessage = (error: unknown) =>
+  error instanceof Error
+    ? error.message
+    : 'Something went wrong. Please try again.'
 
-/** `fetcher` must be a stable (module-level) function. */
 export function useOverview<T>(fetcher: () => Promise<T>) {
   const [data, setData] = useState<T | null>(null)
   const [loading, setLoading] = useState(true)
@@ -15,27 +17,43 @@ export function useOverview<T>(fetcher: () => Promise<T>) {
   useEffect(() => {
     let cancelled = false
 
-    queueMicrotask(() => {
-      if (cancelled) return
+    async function load() {
       setLoading(true)
       setError(null)
 
-      fetcher()
-        .then((result) => {
-          if (!cancelled) setData(result)
-        })
-        .catch((e: unknown) => {
-          if (!cancelled) setError(errorMessage(e))
-        })
-        .finally(() => {
-          if (!cancelled) setLoading(false)
-        })
-    })
+      try {
+        const result = await fetcher()
+
+        if (!cancelled) {
+          setData(result)
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(errorMessage(err))
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false)
+        }
+      }
+    }
+
+    void load()
 
     return () => {
       cancelled = true
     }
   }, [fetcher, reloadKey])
 
-  return { data, setData, loading, error, reload: () => setReloadKey((k) => k + 1) }
+  const reload = useCallback(() => {
+    setReloadKey((current) => current + 1)
+  }, [])
+
+  return {
+    data,
+    setData,
+    loading,
+    error,
+    reload,
+  }
 }

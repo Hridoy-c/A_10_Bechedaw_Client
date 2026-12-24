@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Tag } from "lucide-react";
 
+import NewsletterForm from "@/components/shared/newsletter-form";
+
 const FOOTER_GROUPS = [
   {
     heading: "Marketplace",
@@ -79,6 +81,27 @@ export default function Footer() {
             ))}
           </nav>
         </div>
+
+        <section
+          aria-labelledby="footer-newsletter-heading"
+          className="mt-10 grid gap-5 border-t border-ink-800 pt-8 lg:grid-cols-12 lg:items-start"
+        >
+          <div className="lg:col-span-5">
+            <h2
+              id="footer-newsletter-heading"
+              className="text-base font-bold text-white"
+            >
+              Marketplace updates
+            </h2>
+            <p className="mt-1.5 max-w-md text-sm leading-relaxed text-ink-300">
+              Subscribe to hear about new listings and marketplace news. The
+              form validates your email in the browser only.
+            </p>
+          </div>
+          <div className="lg:col-span-7">
+            <NewsletterForm />
+          </div>
+        </section>
 
         <div className="mt-10 flex flex-col justify-between gap-4 border-t border-ink-800 pt-6 text-xs text-ink-400 sm:flex-row sm:items-center">
           <p>Copyright 2026 Bechedaw.com. All rights reserved.</p>

@@ -104,6 +104,7 @@ export default function ListingForm({
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [listingStatus, setListingStatus] = useState<ListingStatus | null>(null)
+  const [rejectionReason, setRejectionReason] = useState<string | null>(null)
   const [submitted, setSubmitted] = useState(false)
   const [saving, setSaving] = useState(false)
   const [reloadKey, setReloadKey] = useState(0)
@@ -131,6 +132,7 @@ export default function ListingForm({
           const listing = listingResult.listing
 
           setListingStatus(listing.status)
+          setRejectionReason(listing.rejectionReason ?? null)
           setValues({
             title: listing.title,
             description: listing.description,
@@ -328,6 +330,11 @@ export default function ListingForm({
           className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
         >
           <p className="font-semibold">This listing was rejected.</p>
+          {rejectionReason && (
+            <p className="mt-1 whitespace-pre-wrap">
+              <span className="font-semibold">Admin reason:</span> {rejectionReason}
+            </p>
+          )}
           <p className="mt-1">
             Update the details below and save to resubmit it for admin review.
           </p>

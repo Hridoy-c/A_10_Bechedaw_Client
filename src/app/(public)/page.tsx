@@ -8,6 +8,7 @@ import Hero from '@/components/public/home/Home'
 import HomeFaqSection from '@/components/public/home/HomeFaqSection'
 import MarketplaceStepsSection from '@/components/public/home/MarketplaceStepsSection'
 import SellerBannerSection from '@/components/public/home/SellerBannerSection'
+import TestimonialsSection from '@/components/public/home/TestimonialsSection'
 import TrustedSellersSection from '@/components/public/home/TrustedSellersSection'
 import { getHomeData } from '@/lib/api/home'
 import HomeSkeleton from '@/components/public/home/HomeSkeleton'
@@ -29,6 +30,7 @@ async function HomeContent() {
       <FeaturedListingsSection listings={data.recent} />
       <CuratedCollectionsSection popular={data.popular} budget={data.budget} />
       <TrustedSellersSection sellers={data.sellers} />
+      <TestimonialsSection testimonials={data.testimonials ?? []} />
       <MarketplaceStepsSection />
       <HomeFaqSection />
       <SellerBannerSection />

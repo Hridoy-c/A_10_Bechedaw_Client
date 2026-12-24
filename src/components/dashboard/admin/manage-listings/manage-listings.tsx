@@ -29,6 +29,7 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
@@ -42,6 +43,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { Skeleton } from '@/components/ui/skeleton'
+import { Textarea } from '@/components/ui/textarea'
 import {
   Table,
   TableBody,
@@ -115,6 +117,10 @@ export default function ManageListings({ sellerId }: { sellerId?: string }) {
   const [details, setDetails] = useState<AdminListing | null>(null)
   const [pendingDelete, setPendingDelete] = useState<AdminListing | null>(null)
   const [deleting, setDeleting] = useState(false)
+  const [rejectTarget, setRejectTarget] = useState<AdminListing | null>(null)
+  const [rejectReason, setRejectReason] = useState('')
+  const [rejectError, setRejectError] = useState<string | null>(null)
+  const [rejecting, setRejecting] = useState(false)
 
   // Debounce the search box so we don't call the API on every keystroke.
   useEffect(() => {
@@ -198,14 +204,72 @@ export default function ManageListings({ sellerId }: { sellerId?: string }) {
 
   const changeStatus = async (listing: AdminListing, next: string) => {
     try {
-      await updateAdminListing(listing.id, { status: next })
-      patchLocal(listing.id, { status: next })
-      toast.success(
-        next === 'approved' ? 'Listing approved' : 'Listing rejected',
-        { description: listing.title },
+      const { listing: updated } = await updateAdminListing(listing.id, { status: next })
+      const patch: Partial<AdminListing> = {
+        status: updated?.status ?? next,
+        rejectionReason: updated?.rejectionReason ?? null,
+      }
+      patchLocal(listing.id, patch)
+      setDetails((current) =>
+        current?.id === listing.id ? { ...current, ...patch } : current,
       )
+      toast.success(next === 'approved' ? 'Listing approved' : 'Listing updated', {
+        description: listing.title,
+      })
     } catch (e) {
       toast.error(errorMessage(e))
+    }
+  }
+
+  const openRejectDialog = (listing: AdminListing) => {
+    setRejectTarget(listing)
+    setRejectReason(listing.rejectionReason ?? '')
+    setRejectError(null)
+  }
+
+  const closeRejectDialog = () => {
+    if (rejecting) return
+    setRejectTarget(null)
+    setRejectReason('')
+    setRejectError(null)
+  }
+
+  const confirmReject = async () => {
+    if (!rejectTarget || rejecting) return
+    const reason = rejectReason.trim()
+    if (reason.length < 3) {
+      setRejectError('Please enter a meaningful rejection reason (at least 3 characters).')
+      return
+    }
+    if (reason.length > 500) {
+      setRejectError('Rejection reason must be at most 500 characters.')
+      return
+    }
+
+    setRejecting(true)
+    setRejectError(null)
+    try {
+      const { listing: updated } = await updateAdminListing(rejectTarget.id, {
+        status: 'rejected',
+        rejectionReason: reason,
+      })
+      const patch: Partial<AdminListing> = {
+        status: updated?.status ?? 'rejected',
+        rejectionReason: updated?.rejectionReason ?? reason,
+      }
+      patchLocal(rejectTarget.id, patch)
+      setDetails((current) =>
+        current?.id === rejectTarget.id ? { ...current, ...patch } : current,
+      )
+      toast.success('Listing rejected', {
+        description: `${rejectTarget.title} — the seller can see your reason and resubmit.`,
+      })
+      setRejectTarget(null)
+      setRejectReason('')
+    } catch (e) {
+      setRejectError(errorMessage(e))
+    } finally {
+      setRejecting(false)
     }
   }
 
@@ -495,7 +559,7 @@ export default function ManageListings({ sellerId }: { sellerId?: string }) {
                                 </DropdownMenuItem>
                               )}
                               {listing.status !== 'rejected' && listing.status !== 'sold' && (
-                                <DropdownMenuItem onClick={() => changeStatus(listing, 'rejected')}>
+                                <DropdownMenuItem onClick={() => openRejectDialog(listing)}>
                                   <XIcon className="h-4 w-4" />
                                   Reject
                                 </DropdownMenuItem>
@@ -595,6 +659,17 @@ export default function ManageListings({ sellerId }: { sellerId?: string }) {
                 </div>
               </dl>
 
+              {details.status === 'rejected' && (
+                <div className="rounded-xl border border-rose-200 bg-rose-50 p-4">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-rose-700">
+                    Rejection reason
+                  </p>
+                  <p className="mt-1 whitespace-pre-wrap text-sm text-rose-800">
+                    {details.rejectionReason || 'No reason recorded for this legacy rejection.'}
+                  </p>
+                </div>
+              )}
+
               <div>
                 <p className="text-xs font-medium text-slate-500">Description</p>
                 <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-[#0F1F2E]">
@@ -603,6 +678,79 @@ export default function ManageListings({ sellerId }: { sellerId?: string }) {
               </div>
             </>
           )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Reject listing dialog */}
+      <Dialog open={Boolean(rejectTarget)} onOpenChange={(open) => !open && closeRejectDialog()}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Reject listing</DialogTitle>
+            <DialogDescription>
+              Tell the seller why{' '}
+              <span className="font-medium text-[#0F1F2E]">{rejectTarget?.title}</span>{' '}
+              was rejected. The reason is shown to the seller and cleared if the
+              listing is resubmitted or approved.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-1.5">
+            <label
+              htmlFor="admin-reject-reason"
+              className="text-xs font-medium text-slate-600"
+            >
+              Rejection reason
+            </label>
+            <Textarea
+              id="admin-reject-reason"
+              value={rejectReason}
+              onChange={(event) => {
+                setRejectReason(event.target.value)
+                if (rejectError) setRejectError(null)
+              }}
+              placeholder="For example: Photos do not clearly show the item's condition."
+              rows={4}
+              maxLength={500}
+              aria-invalid={Boolean(rejectError)}
+              aria-describedby={rejectError ? 'admin-reject-reason-error' : 'admin-reject-reason-help'}
+              disabled={rejecting}
+              className="bg-white"
+            />
+            {rejectError ? (
+              <p
+                id="admin-reject-reason-error"
+                role="alert"
+                className="text-xs font-medium text-rose-700"
+              >
+                {rejectError}
+              </p>
+            ) : (
+              <p id="admin-reject-reason-help" className="text-xs text-slate-500">
+                Required, 3–500 characters. {rejectReason.trim().length}/500
+              </p>
+            )}
+          </div>
+
+          <DialogFooter className="mx-0 mb-0 border-0 bg-transparent p-0 pt-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={closeRejectDialog}
+              disabled={rejecting}
+              className="h-10 rounded-xl"
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={() => void confirmReject()}
+              disabled={rejecting}
+              className="h-10 rounded-xl"
+            >
+              {rejecting ? 'Rejecting...' : 'Reject listing'}
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
 

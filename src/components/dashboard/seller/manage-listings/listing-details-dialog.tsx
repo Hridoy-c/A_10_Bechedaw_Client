@@ -50,13 +50,25 @@ export default function ListingDetailsDialog({ open, onOpenChange, listing }: Pr
             </div>
 
             {listing.status === 'rejected' && (
-              <p
+              <div
                 role="status"
                 className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700"
               >
-                This listing was rejected. Choose Edit and resubmit after updating the
-                details so an admin can review it again.
-              </p>
+                {listing.rejectionReason ? (
+                  <>
+                    <p className="font-semibold">Rejection reason</p>
+                    <p className="mt-1 whitespace-pre-wrap">{listing.rejectionReason}</p>
+                    <p className="mt-2 text-xs text-rose-600">
+                      Choose Edit and resubmit after fixing this so an admin can review it again.
+                    </p>
+                  </>
+                ) : (
+                  <p>
+                    This listing was rejected. Choose Edit and resubmit after updating the
+                    details so an admin can review it again.
+                  </p>
+                )}
+              </div>
             )}
 
             <div className="grid gap-4 sm:grid-cols-2">

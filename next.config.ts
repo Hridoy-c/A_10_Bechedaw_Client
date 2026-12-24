@@ -11,6 +11,9 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  experimental: {
+  turbopackFileSystemCacheForDev: false,
+},
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,
