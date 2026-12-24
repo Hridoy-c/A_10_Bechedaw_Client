@@ -14,6 +14,8 @@ import CategoryGrid from "@/components/public/categories/CategoryGrid";
 import Hero from "@/components/public/categories/Hero";
 import { getCategories } from "@/lib/categories";
 
+export const instant = false
+
 export const metadata: Metadata = {
   title: "Categories | Bechedaw.com",
   description:

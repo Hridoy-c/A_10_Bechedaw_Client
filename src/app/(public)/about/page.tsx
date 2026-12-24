@@ -5,6 +5,8 @@ import { connection } from "next/server";
 import AboutView from "@/components/public/about/AboutView";
 import { getHomeData } from "@/lib/api/home";
 
+export const instant = false
+
 export const metadata: Metadata = {
   title: "About Us | Bechedaw.com",
   description:
