@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
 import type { SocialProviderAvailability } from "@/lib/social-auth";
 
-type Provider = "google" | "github";
+type Provider = "google";
 
 type SocialButtonsProps = {
   providers: SocialProviderAvailability;
@@ -17,16 +17,14 @@ type SocialButtonsProps = {
 };
 
 const buttonClass =
-  "flex h-10 items-center justify-center gap-2 rounded-xl border border-ink-200 bg-white px-3 text-sm font-semibold text-ink-700 shadow-xs transition-colors hover:border-primary-700 hover:text-primary-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700 disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:border-ink-200 disabled:hover:text-ink-700";
+  "flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-ink-200 bg-white px-3 text-sm font-semibold text-ink-700 shadow-xs transition-colors hover:border-primary-700 hover:text-primary-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700 disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:border-ink-200 disabled:hover:text-ink-700";
 
 const LABELS: Record<Provider, string> = {
-  google: "Google",
-  github: "GitHub",
+  google: "Continue with Google",
 };
 
 const ENV_HINT: Record<Provider, string> = {
   google: "Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to enable this option",
-  github: "Add GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET to enable this option",
 };
 
 function GoogleMark() {
@@ -52,14 +50,6 @@ function GoogleMark() {
   );
 }
 
-function GitHubMark() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-4.5 w-4.5 shrink-0 fill-current" aria-hidden="true">
-      <path d="M12 .5C5.37.5 0 5.87 0 12.5c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58v-2.03c-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5.99.11-.78.42-1.3.76-1.6-2.67-.3-5.47-1.34-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.25 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.6-2.8 5.63-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.83.58C20.56 22.29 24 17.8 24 12.5 24 5.87 18.63.5 12 .5z" />
-    </svg>
-  );
-}
-
 function Spinner() {
   return (
     <svg className="h-4 w-4 shrink-0 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -72,8 +62,12 @@ function Spinner() {
 const OAUTH_ERROR_MESSAGES: Record<string, string> = {
   access_denied: "Sign-in was cancelled.",
   unable_to_create_user: "Could not create your account from that social login.",
+  unable_to_link_account:
+    "We could not connect this social account. Sign in with your email and password instead.",
+  account_not_linked:
+    "An account with this email already exists. Verify your email first, then try again.",
   email_not_found:
-    "Your GitHub account did not share a verified email address. Make an email public or verified on GitHub, or sign up with email and password.",
+    "Your Google account did not share a verified email address. Please sign up with email and password.",
   state_mismatch: "Your sign-in session expired. Please try again.",
   invalid_callback_request: "Social sign-in callback could not be verified. Check your OAuth callback URL.",
 };
@@ -91,16 +85,20 @@ export default function SocialButtons({
     let cancelled = false;
     queueMicrotask(() => {
       if (cancelled) return;
-      const params = new URLSearchParams(window.location.search);
-      const code = params.get("error");
+      const url = new URL(window.location.href);
+      const code = url.searchParams.get("error");
       if (!code) return;
-      const description = params.get("error_description");
+      const description = url.searchParams.get("error_description");
       const msg =
         OAUTH_ERROR_MESSAGES[code] ??
         description ??
         `Social sign-in failed (${code}). Please try again.`;
       setError(msg);
       toast.error(msg);
+
+      url.searchParams.delete("error");
+      url.searchParams.delete("error_description");
+      window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
     });
     return () => {
       cancelled = true;
@@ -125,7 +123,7 @@ export default function SocialButtons({
       if (authError) {
         const msg =
           authError.message ??
-          `Could not start ${LABELS[provider]} sign-in. Please try again.`;
+          "Could not start Google sign-in. Please try again.";
         setError(msg);
         toast.error(msg);
         setPending(null);
@@ -138,45 +136,35 @@ export default function SocialButtons({
     }
   }
 
-  const providerList: { id: Provider; Mark: () => React.JSX.Element }[] = [
-    { id: "google", Mark: GoogleMark },
-    { id: "github", Mark: GitHubMark },
-  ];
+  const enabled = providers.google;
+  const isPending = pending === "google";
 
   return (
     <div className={className}>
       <div className="flex items-center gap-3" aria-hidden="true">
         <span className="h-px flex-1 bg-ink-200" />
-        <span className="text-xs text-ink-500">or continue with</span>
+        <span className="text-xs text-ink-500">or</span>
         <span className="h-px flex-1 bg-ink-200" />
       </div>
 
-      <div className="mt-3 grid grid-cols-2 gap-3">
-        {providerList.map(({ id, Mark }) => {
-          const enabled = providers[id];
-          const isPending = pending === id;
-
-          return (
-            <button
-              key={id}
-              type="button"
-              disabled={!enabled || pending !== null}
-              onClick={() => handleSignIn(id)}
-              data-provider={id}
-              aria-busy={isPending}
-              aria-label={
-                enabled
-                  ? `Continue with ${LABELS[id]}`
-                  : `Continue with ${LABELS[id]}, not configured`
-              }
-              title={enabled ? undefined : ENV_HINT[id]}
-              className={buttonClass}
-            >
-              {isPending ? <Spinner /> : <Mark />}
-              {LABELS[id]}
-            </button>
-          );
-        })}
+      <div className="mt-3">
+        <button
+          type="button"
+          disabled={!enabled || pending !== null}
+          onClick={() => handleSignIn("google")}
+          data-provider="google"
+          aria-busy={isPending}
+          aria-label={
+            enabled
+              ? LABELS.google
+              : `${LABELS.google}, not configured`
+          }
+          title={enabled ? undefined : ENV_HINT.google}
+          className={buttonClass}
+        >
+          {isPending ? <Spinner /> : <GoogleMark />}
+          {LABELS.google}
+        </button>
       </div>
 
       {error && (

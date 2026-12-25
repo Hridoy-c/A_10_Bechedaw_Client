@@ -33,11 +33,8 @@ const db = client.db("Bechedaw");
 
 const googleClientId = process.env.GOOGLE_CLIENT_ID?.trim();
 const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim();
-const githubClientId = process.env.GITHUB_CLIENT_ID?.trim();
-const githubClientSecret = process.env.GITHUB_CLIENT_SECRET?.trim();
 
 const googleEnabled = Boolean(googleClientId && googleClientSecret);
-const githubEnabled = Boolean(githubClientId && githubClientSecret);
 
 const baseURL = process.env.BETTER_AUTH_URL?.trim();
 
@@ -105,6 +102,11 @@ export const auth = betterAuth({
   baseURL,
   trustedOrigins,
 
+  // Shows why social sign-in fails. Remove once it works.
+  logger: {
+    level: "debug",
+  },
+
   database: mongodbAdapter(db, {
     client,
   }),
@@ -138,6 +140,41 @@ export const auth = betterAuth({
         window: 60,
         max: 3,
       },
+    },
+  },
+
+  // ------------------------------------------------
+  // Email Verification
+  // ------------------------------------------------
+
+  emailVerification: {
+    sendOnSignUp: true,
+    autoSignInAfterVerification: true,
+
+    sendVerificationEmail: async ({ user, url }) => {
+      if (!resend || !resendFromEmail) {
+        console.error(
+          "Verification email was not sent. Configure RESEND_API_KEY and RESEND_FROM_EMAIL.",
+        );
+        return;
+      }
+
+      // Start sending without delaying the auth response.
+      void resend.emails
+        .send({
+          from: resendFromEmail,
+          to: user.email,
+          subject: "Verify your Bechedaw.com email",
+          text: `Open this link to verify your email:\n${url}`,
+        })
+        .then(({ error }) => {
+          if (error) {
+            console.error("Verification email error:", error);
+          }
+        })
+        .catch((error: unknown) => {
+          console.error("Failed to send verification email:", error);
+        });
     },
   },
 
@@ -249,6 +286,13 @@ If you did not request this, ignore this email.`,
 
       if (!body) return;
 
+      // Stop signed-in users from changing their own role.
+      if (ctx.path === "/update-user" && body.role !== undefined) {
+        throw new APIError("FORBIDDEN", {
+          message: "Role cannot be changed.",
+        });
+      }
+
       if (ctx.path === "/sign-up/email") {
         validatePassword(body.password);
       }
@@ -273,15 +317,6 @@ If you did not request this, ignore this email.`,
           google: {
             clientId: googleClientId as string,
             clientSecret: googleClientSecret as string,
-          },
-        }
-      : {}),
-
-    ...(githubEnabled
-      ? {
-          github: {
-            clientId: githubClientId as string,
-            clientSecret: githubClientSecret as string,
           },
         }
       : {}),
@@ -346,27 +381,6 @@ If you did not request this, ignore this email.`,
           };
         },
       },
-
-      update: {
-        before: async (data) => {
-          const {
-            role: _role,
-            sellerStatus: _sellerStatus,
-            sellerSuspended: _sellerSuspended,
-            banned: _banned,
-            ...safeData
-          } = data as Record<string, unknown>;
-
-          void _role;
-          void _sellerStatus;
-          void _sellerSuspended;
-          void _banned;
-
-          return {
-            data: safeData,
-          };
-        },
-      },
     },
   },
 
@@ -377,7 +391,8 @@ If you did not request this, ignore this email.`,
   account: {
     accountLinking: {
       enabled: true,
-      trustedProviders: ["google", "github"],
+      trustedProviders: ["google"],
+      requireLocalEmailVerified: false,
     },
   },
 

@@ -10,6 +10,7 @@ import { authClient } from "@/lib/auth-client";
 import type { SocialProviderAvailability } from "@/lib/social-auth";
 import Field from "../Field";
 import SocialButtons from "../SocialButtons";
+import VerifyEmailButton from "../VerifyEmailButton";
 
 type LoginValues = {
   email: string;
@@ -173,6 +174,10 @@ export default function LoginForm({
       </form>
 
       <SocialButtons providers={providers} callbackURL={callbackURL} />
+
+      {EMAIL_PATTERN.test(values.email.trim()) && (
+        <VerifyEmailButton email={values.email.trim()} />
+      )}
     </>
   );
 }
