@@ -3,6 +3,7 @@
 import { useSyncExternalStore, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { toast } from "sonner";
 import {
   ChevronDown,
   LayoutDashboard,
@@ -119,10 +120,17 @@ function useLogout() {
     if (pending) return;
     setPending(true);
     try {
-      await authClient.signOut();
+      const { error } = await authClient.signOut();
+      if (error) {
+        toast.error(error.message ?? "Could not log out. Please try again.");
+        return;
+      }
       clearAuthToken();
+      toast.success("Signed out successfully.");
       router.push("/");
       router.refresh();
+    } catch {
+      toast.error("Could not log out. Please try again.");
     } finally {
       setPending(false);
     }

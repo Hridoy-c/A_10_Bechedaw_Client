@@ -15,6 +15,7 @@ import {
   Upload,
 } from "lucide-react";
 import type { SocialProviderAvailability } from "@/lib/social-auth";
+import { clearAuthToken } from "@/lib/api/client";
 import { authClient } from "@/lib/auth-client";
 import ImageUploadField from "@/components/dashboard/seller/image-upload-field";
 import { updateMyProfile } from "@/lib/api/profile";
@@ -282,10 +283,13 @@ export default function RegisterForm({
         });
 
         if (error) {
-          setFormError(error.message ?? "Could not create your account.");
+          const msg = error.message ?? "Could not create your account.";
+          setFormError(msg);
+          toast.error(msg);
           setStepIndex(0);
           return;
         }
+        clearAuthToken();
         setAccountCreated(true);
       }
 
@@ -297,14 +301,8 @@ export default function RegisterForm({
         try {
           await updateMyProfile(profilePatch);
         } catch {
-          if (values.role === "seller") {
-            setFormError(
-              "Your account was created, but we could not save your details. Please try again.",
-            );
-            return;
-          }
           toast.error(
-            "Account created, but some profile details could not be saved. You can add them in profile settings.",
+            "Account created, but your profile image or phone could not be saved. You can update it in profile settings.",
           );
         }
       }
@@ -330,9 +328,9 @@ export default function RegisterForm({
 
       router.refresh();
     } catch (error) {
-      setFormError(
-        errorMessage(error, "Could not complete registration. Please try again."),
-      );
+      const msg = errorMessage(error, "Could not complete registration. Please try again.");
+      setFormError(msg);
+      toast.error(msg);
     } finally {
       setPending(false);
     }
@@ -679,6 +677,7 @@ export default function RegisterForm({
 
           {isLast ? (
             <button
+              key="submit-registration"
               type="submit"
               disabled={pending}
               className="btn-primary h-10 flex-1 rounded-xl text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60"
@@ -691,6 +690,7 @@ export default function RegisterForm({
             </button>
           ) : (
             <button
+              key="next-step"
               type="button"
               onClick={goNext}
               className="btn-primary inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl text-sm font-semibold"

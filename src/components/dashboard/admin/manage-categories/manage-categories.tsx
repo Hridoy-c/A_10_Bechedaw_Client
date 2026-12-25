@@ -59,7 +59,13 @@ export default function ManageCategories() {
   }
 
   useEffect(() => {
-    void loadCategories()
+    let cancelled = false
+    queueMicrotask(() => {
+      if (!cancelled) void loadCategories()
+    })
+    return () => {
+      cancelled = true
+    }
   }, [])
 
   const resetForm = () => {

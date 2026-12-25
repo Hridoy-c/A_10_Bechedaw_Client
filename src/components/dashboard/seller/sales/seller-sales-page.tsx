@@ -439,11 +439,17 @@ export default function SellerSalesPage() {
       setLoading(false)
       setRefreshing(false)
     }
-  }, [page, statusFilter, reloadKey])
+  }, [page, statusFilter])
 
   useEffect(() => {
-    void loadOrders()
-  }, [loadOrders])
+    let cancelled = false
+    queueMicrotask(() => {
+      if (!cancelled) void loadOrders()
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [loadOrders, reloadKey])
 
   const summary = useMemo(
     () => ({

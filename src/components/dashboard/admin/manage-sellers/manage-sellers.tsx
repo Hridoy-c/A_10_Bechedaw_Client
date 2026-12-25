@@ -58,7 +58,7 @@ export default function ManageSellers() {
     page,
     limit: PAGE_SIZE,
   }
-  const { sellers, stats, total, totalPages, loading, error, reload, runAction } = useSellers(query)
+  const { sellers, stats, total, loading, error, reload, runAction } = useSellers(query)
 
   const [detailsId, setDetailsId] = useState<string | null>(null)
   const [detailsOpen, setDetailsOpen] = useState(false)

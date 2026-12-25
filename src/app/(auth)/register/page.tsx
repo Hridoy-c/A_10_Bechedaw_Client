@@ -3,6 +3,8 @@ import AuthShell from "@/components/auth/AuthShell";
 import RegisterForm from "@/components/auth/register/RegisterForm";
 import { getSocialProviderAvailability } from "@/lib/social-auth";
 
+export const instant = false;
+
 export const metadata: Metadata = {
   title: "Create account | Bechedaw.com",
   description: "Create a Bechedaw.com account to buy or sell locally.",

@@ -2,6 +2,8 @@ import type { Metadata } from 'next'
 import ManageListings from '@/components/dashboard/admin/manage-listings/manage-listings'
 import { requireDashboardRole } from '@/lib/dashboard-session'
 
+export const instant = false
+
 export const metadata: Metadata = {
   title: 'Manage Listings | Bechedaw',
 }

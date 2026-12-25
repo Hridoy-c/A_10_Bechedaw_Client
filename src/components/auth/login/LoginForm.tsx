@@ -3,7 +3,9 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { AlertCircle } from "lucide-react";
+import { clearAuthToken } from "@/lib/api/client";
 import { authClient } from "@/lib/auth-client";
 import type { SocialProviderAvailability } from "@/lib/social-auth";
 import Field from "../Field";
@@ -78,15 +80,21 @@ export default function LoginForm({
       });
 
       if (error) {
-        setFormError(error.message ?? "Invalid email or password.");
+        const msg = error.message ?? "Invalid email or password.";
+        setFormError(msg);
+        toast.error(msg);
         setPending(false);
         return;
       }
 
+      clearAuthToken();
+      toast.success("Signed in successfully.");
       router.push(callbackURL);
       router.refresh();
     } catch {
-      setFormError("Could not reach the server. Please try again.");
+      const msg = "Could not reach the server. Please try again.";
+      setFormError(msg);
+      toast.error(msg);
       setPending(false);
     }
   };

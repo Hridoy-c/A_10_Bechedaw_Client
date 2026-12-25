@@ -151,7 +151,13 @@ const applyProfile = (user: ProfileUser) => {
   }, [])
 
   useEffect(() => {
-    void load()
+    let cancelled = false
+    queueMicrotask(() => {
+      if (!cancelled) void load()
+    })
+    return () => {
+      cancelled = true
+    }
   }, [load])
 
   /* ----------------------------- profile info ----------------------------- */

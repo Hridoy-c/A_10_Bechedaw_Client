@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
 import type { SocialProviderAvailability } from "@/lib/social-auth";
 
@@ -68,6 +69,15 @@ function Spinner() {
   );
 }
 
+const OAUTH_ERROR_MESSAGES: Record<string, string> = {
+  access_denied: "Sign-in was cancelled.",
+  unable_to_create_user: "Could not create your account from that social login.",
+  email_not_found:
+    "Your GitHub account did not share a verified email address. Make an email public or verified on GitHub, or sign up with email and password.",
+  state_mismatch: "Your sign-in session expired. Please try again.",
+  invalid_callback_request: "Social sign-in callback could not be verified. Check your OAuth callback URL.",
+};
+
 export default function SocialButtons({
   providers,
   className = "mt-4",
@@ -76,6 +86,26 @@ export default function SocialButtons({
 }: SocialButtonsProps) {
   const [pending, setPending] = useState<Provider | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      const params = new URLSearchParams(window.location.search);
+      const code = params.get("error");
+      if (!code) return;
+      const description = params.get("error_description");
+      const msg =
+        OAUTH_ERROR_MESSAGES[code] ??
+        description ??
+        `Social sign-in failed (${code}). Please try again.`;
+      setError(msg);
+      toast.error(msg);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   async function handleSignIn(provider: Provider) {
     if (pending) return;
@@ -93,14 +123,17 @@ export default function SocialButtons({
       });
 
       if (authError) {
-        setError(
+        const msg =
           authError.message ??
-            `Could not start ${LABELS[provider]} sign-in. Please try again.`,
-        );
+          `Could not start ${LABELS[provider]} sign-in. Please try again.`;
+        setError(msg);
+        toast.error(msg);
         setPending(null);
       }
     } catch {
-      setError(`Could not reach the server. Please try again.`);
+      const msg = "Could not reach the server. Please try again.";
+      setError(msg);
+      toast.error(msg);
       setPending(null);
     }
   }

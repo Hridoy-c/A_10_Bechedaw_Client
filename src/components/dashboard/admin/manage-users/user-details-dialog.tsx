@@ -90,14 +90,19 @@ export default function UserDetailsDialog({
   const [ordersError, setOrdersError] = useState<string | null>(null)
 
   useEffect(() => {
-    if (!open || !user?.id) {
-      setOrders([])
-      setOrdersError(null)
-      setOrdersLoading(false)
-      return
-    }
-
     let cancelled = false
+
+    if (!open || !user?.id) {
+      queueMicrotask(() => {
+        if (cancelled) return
+        setOrders([])
+        setOrdersError(null)
+        setOrdersLoading(false)
+      })
+      return () => {
+        cancelled = true
+      }
+    }
 
     const loadOrders = async () => {
       setOrdersLoading(true)
@@ -129,7 +134,9 @@ export default function UserDetailsDialog({
       }
     }
 
-    void loadOrders()
+    queueMicrotask(() => {
+      if (!cancelled) void loadOrders()
+    })
 
     return () => {
       cancelled = true

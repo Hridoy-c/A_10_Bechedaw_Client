@@ -93,14 +93,21 @@ export default function ManageOrders() {
   const [filtersReady, setFiltersReady] = useState(false)
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search)
+    let cancelled = false
+    queueMicrotask(() => {
+      if (cancelled) return
+      const params = new URLSearchParams(window.location.search)
 
-    setOwnerFilters({
-      userId: params.get('userId')?.trim() ?? '',
-      sellerId: params.get('sellerId')?.trim() ?? '',
+      setOwnerFilters({
+        userId: params.get('userId')?.trim() ?? '',
+        sellerId: params.get('sellerId')?.trim() ?? '',
+      })
+
+      setFiltersReady(true)
     })
-
-    setFiltersReady(true)
+    return () => {
+      cancelled = true
+    }
   }, [])
 
   // Debounced search.

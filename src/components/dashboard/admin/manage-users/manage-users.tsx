@@ -219,20 +219,6 @@ export default function ManageUsers() {
     )
   }
 
-  /**
-   * Admin: Open all orders belonging to a specific seller.
-   */
-  const openSellerSales = (seller: AdminUser) => {
-    if (!seller.id) {
-      toast.error('Seller ID is missing.')
-      return
-    }
-
-    router.push(
-      `/dashboard/admin/orders?sellerId=${encodeURIComponent(seller.id)}`,
-    )
-  }
-
   const askConfirm = (
     user: AdminUser,
     action: 'ban' | 'unban',

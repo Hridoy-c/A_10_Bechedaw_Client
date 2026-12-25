@@ -104,7 +104,13 @@ export default function SellerApplicationStatusView() {
   };
 
   useEffect(() => {
-    void load();
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (!cancelled) void load();
+    });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const handleLogout = async () => {
@@ -118,6 +124,7 @@ export default function SellerApplicationStatusView() {
     }
 
     clearAuthToken();
+    toast.success("Signed out successfully.");
     router.push("/");
     router.refresh();
   };

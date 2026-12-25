@@ -3,6 +3,8 @@ import type { Metadata } from 'next'
 import { requireDashboardRole } from '@/lib/dashboard-session'
 
 
+export const instant = false
+
 export const metadata: Metadata = {
   title: 'Manage Users | Bechedaw',
 }

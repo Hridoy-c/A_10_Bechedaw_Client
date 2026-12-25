@@ -31,19 +31,33 @@ const db = client.db("Bechedaw");
 // Environment Variables
 // --------------------------------------------------
 
-const googleEnabled = Boolean(
-  process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET,
-);
+const googleClientId = process.env.GOOGLE_CLIENT_ID?.trim();
+const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim();
+const githubClientId = process.env.GITHUB_CLIENT_ID?.trim();
+const githubClientSecret = process.env.GITHUB_CLIENT_SECRET?.trim();
 
-const githubEnabled = Boolean(
-  process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET,
-);
+const googleEnabled = Boolean(googleClientId && googleClientSecret);
+const githubEnabled = Boolean(githubClientId && githubClientSecret);
 
-const baseURL = process.env.BETTER_AUTH_URL;
+const baseURL = process.env.BETTER_AUTH_URL?.trim();
 
 if (!baseURL) {
   throw new Error("BETTER_AUTH_URL is not configured.");
 }
+
+const trustedOrigins = Array.from(
+  new Set(
+    [
+      baseURL,
+      process.env.NEXT_PUBLIC_APP_URL?.trim(),
+      process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL.trim()}` : undefined,
+      process.env.VERCEL_BRANCH_URL
+        ? `https://${process.env.VERCEL_BRANCH_URL.trim()}`
+        : undefined,
+      process.env.NODE_ENV !== "production" ? "http://localhost:3000" : undefined,
+    ].filter((origin): origin is string => Boolean(origin)),
+  ),
+);
 
 const resendApiKey = process.env.RESEND_API_KEY;
 const resendFromEmail = process.env.RESEND_FROM_EMAIL;
@@ -89,6 +103,7 @@ function escapeHtml(value: string): string {
 
 export const auth = betterAuth({
   baseURL,
+  trustedOrigins,
 
   database: mongodbAdapter(db, {
     client,
@@ -256,8 +271,8 @@ If you did not request this, ignore this email.`,
     ...(googleEnabled
       ? {
           google: {
-            clientId: process.env.GOOGLE_CLIENT_ID!,
-            clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+            clientId: googleClientId as string,
+            clientSecret: googleClientSecret as string,
           },
         }
       : {}),
@@ -265,8 +280,8 @@ If you did not request this, ignore this email.`,
     ...(githubEnabled
       ? {
           github: {
-            clientId: process.env.GITHUB_CLIENT_ID!,
-            clientSecret: process.env.GITHUB_CLIENT_SECRET!,
+            clientId: githubClientId as string,
+            clientSecret: githubClientSecret as string,
           },
         }
       : {}),

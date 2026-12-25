@@ -1,8 +1,9 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "sonner";
 import type { LucideIcon } from "lucide-react";
 import { clearAuthToken } from "@/lib/api/client";
 import {
@@ -229,11 +230,14 @@ const DashboardSidebar = ({
     setLoggingOut(false);
 
     if (error) {
-      setLogoutError(error.message ?? "Logout failed. Please try again.");
+      const msg = error.message ?? "Logout failed. Please try again.";
+      setLogoutError(msg);
+      toast.error(msg);
       return;
     }
 
     clearAuthToken();
+    toast.success("Signed out successfully.");
     router.push("/");
     router.refresh();
   };

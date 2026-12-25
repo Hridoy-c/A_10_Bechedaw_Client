@@ -106,7 +106,13 @@ export function useSellers(query: SellerQuery) {
   )
 
   useEffect(() => {
-    void load()
+    let cancelled = false
+    queueMicrotask(() => {
+      if (!cancelled) void load()
+    })
+    return () => {
+      cancelled = true
+    }
   }, [load])
 
   /** Calls the API first, then reloads server-side data so filters stay authoritative. */
