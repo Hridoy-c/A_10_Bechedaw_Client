@@ -88,7 +88,7 @@ export default function SellerDetailsDialog({ seller, open, onOpenChange, onView
                 <p className="rounded-lg bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</p>
               ) : (
                 <>
-                  <div className="grid grid-cols-3 gap-3">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                     <Tile label="Listings" value={String(details?.listingsCount ?? 0)} loading={loading} />
                     <Tile label="Sales" value={String(details?.salesCount ?? 0)} loading={loading} />
                     <Tile label="Revenue" value={formatCurrency(details?.revenue ?? 0)} loading={loading} />

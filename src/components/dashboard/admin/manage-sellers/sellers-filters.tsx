@@ -20,9 +20,9 @@ export default function SellersFilters({ filters, onChange, onReset, canReset }:
   return (
     <section
       aria-label="Filters"
-      className="grid grid-cols-2 gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm lg:grid-cols-4 lg:items-end"
+      className="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-4 lg:items-end"
     >
-      <div className="col-span-2 space-y-1.5 lg:col-span-1">
+      <div className="space-y-1.5 sm:col-span-2 lg:col-span-1">
         <Label htmlFor="filter-seller-status" className="text-xs font-medium text-slate-500">
           Seller status
         </Label>

@@ -59,7 +59,7 @@ export default function UsersFilters({ filters, onChange, onReset, canReset }: P
   return (
     <section
       aria-label="Filters"
-      className="grid grid-cols-2 gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm lg:grid-cols-6 lg:items-end"
+      className="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-6 lg:items-end"
     >
       <FilterSelect
         id="filter-role"

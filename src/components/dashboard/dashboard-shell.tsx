@@ -27,9 +27,9 @@ export default function DashboardShell({
   return (
     <SidebarProvider>
       <DashboardSidebar role={role} user={user} />
-      <SidebarInset className="bg-[#F4F7F9]">
+      <SidebarInset className="min-w-0 overflow-x-hidden bg-[#F4F7F9]">
         <DashboardHeader role={role} />
-        <main className="flex-1 p-4 md:p-6 lg:p-8">
+        <main className="min-w-0 flex-1 p-4 md:p-6 lg:p-8">
           <div className="mx-auto w-full max-w-7xl">{children}</div>
         </main>
       </SidebarInset>

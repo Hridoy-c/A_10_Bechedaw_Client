@@ -40,7 +40,7 @@ export default function TransactionsFilters({ filters, onChange, onReset, canRes
         />
       </div>
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-6 lg:items-end">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-6 lg:items-end">
         <div className="space-y-1.5">
           <Label htmlFor="tx-status" className="text-xs font-medium text-ink-500">Payment status</Label>
           <NativeSelect id="tx-status" value={filters.status} onChange={(e) => onChange({ status: e.target.value })} className="w-full">

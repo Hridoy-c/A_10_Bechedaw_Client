@@ -150,7 +150,7 @@ export default function SellersTable({ sellers, loading, actions }: Props) {
                   <SellerStatusBadge status={seller.status} />
                 </div>
 
-                <dl className="grid grid-cols-3 gap-2 pl-12 text-xs">
+                <dl className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-3 sm:pl-12">
                   <div className="min-w-0">
                     <dt className="text-slate-500">Business</dt>
                     <dd className="mt-0.5 truncate text-[#0F1F2E]">{seller.businessName ?? '—'}</dd>
