@@ -5,19 +5,18 @@ import { ImagePlusIcon, XIcon } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { Label } from '@/components/ui/label'
+import { toJpegDataUrl } from '@/lib/utils/to-jpeg'
 import { cn } from '@/lib/utils'
 
-const ACCEPTED_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif']
+const ACCEPTED_TYPES = [
+  'image/png',
+  'image/jpeg',
+  'image/webp',
+  'image/gif',
+  'image/avif',
+  'image/bmp',
+]
 const MAX_BYTES = 5 * 1024 * 1024
-
-function readAsDataUrl(file: File) {
-  return new Promise<string>((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onload = () => resolve(String(reader.result))
-    reader.onerror = () => reject(new Error(`Could not read ${file.name}.`))
-    reader.readAsDataURL(file)
-  })
-}
 
 interface Props {
   label: string
@@ -48,7 +47,8 @@ export default function ImageUploadField({
     if (!selected.length || disabled) return
 
     const invalid = selected.find(
-      (file) => !ACCEPTED_TYPES.includes(file.type) || file.size > MAX_BYTES,
+      (file) =>
+        (file.type && !file.type.startsWith('image/')) || file.size > MAX_BYTES,
     )
     if (invalid) {
       toast.error(
@@ -68,7 +68,7 @@ export default function ImageUploadField({
 
     setReading(true)
     try {
-      const uploaded = await Promise.all(chosen.map(readAsDataUrl))
+      const uploaded = await Promise.all(chosen.map((file) => toJpegDataUrl(file)))
       onChange(max === 1 ? uploaded : [...value, ...uploaded])
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Could not read the selected images.')

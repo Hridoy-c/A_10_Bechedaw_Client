@@ -27,7 +27,7 @@ const DashboardHeader = ({ role }: { role: DashboardRole }) => {
       <div className="ml-auto flex items-center gap-2 sm:gap-3">
         <NotificationCenter />
         <Link
-          href="/listings"
+          href="/browse-listings"
           className="hidden rounded-lg bg-[#FFA51F] px-4 py-2 text-sm font-semibold text-[#0F1F2E] shadow-sm transition hover:bg-[#ffb340] hover:shadow-md sm:inline-block"
         >
           Browse Listings

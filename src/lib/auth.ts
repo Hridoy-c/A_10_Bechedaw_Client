@@ -20,13 +20,9 @@ const globalForMongo = globalThis as typeof globalThis & {
 };
 
 const client = globalForMongo._mongo ?? new MongoClient(mongoUri);
-
-if (process.env.NODE_ENV !== "production") {
-  globalForMongo._mongo = client;
-}
+globalForMongo._mongo = client;
 
 const db = client.db("Bechedaw");
-
 // --------------------------------------------------
 // Environment Variables
 // --------------------------------------------------
@@ -101,11 +97,6 @@ function escapeHtml(value: string): string {
 export const auth = betterAuth({
   baseURL,
   trustedOrigins,
-
-  // Shows why social sign-in fails. Remove once it works.
-  logger: {
-    level: "debug",
-  },
 
   database: mongodbAdapter(db, {
     client,
