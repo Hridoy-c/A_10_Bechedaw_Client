@@ -136,7 +136,7 @@ export default function ReviewModal({
 
   return (
     <Dialog open={open} onOpenChange={(next) => !submitting && onOpenChange(next)}>
-      <DialogContent className="sm:max-w-lg rounded-2xl border border-ink-100 bg-white p-6">
+      <DialogContent className="rounded-2xl border border-ink-100 bg-white p-4 sm:max-w-lg sm:p-6">
         <DialogHeader>
           <DialogTitle className="text-lg font-bold text-ink-900">
             {mode === 'create'
@@ -155,8 +155,8 @@ export default function ReviewModal({
         </DialogHeader>
 
         {/* Product context */}
-        <div className="flex items-center gap-3.5 rounded-xl border border-ink-100 bg-ink-50/70 p-3">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white ring-1 ring-ink-100">
+        <div className="flex items-center gap-3 rounded-xl border border-ink-100 bg-ink-50/70 p-2.5 sm:gap-3.5 sm:p-3">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white ring-1 ring-ink-100 sm:h-14 sm:w-14">
             {order.image ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -179,8 +179,8 @@ export default function ReviewModal({
 
         {mode === 'view' && existing && (
           <div className="space-y-4">
-            <div className="rounded-xl border border-ink-100 bg-white p-4">
-              <div className="flex items-center justify-between gap-2">
+            <div className="rounded-xl border border-ink-100 bg-white p-3.5 sm:p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <StarRating value={existing.rating} className="h-4 w-4" />
                   <span className="text-xs font-semibold text-ink-700">
@@ -189,7 +189,7 @@ export default function ReviewModal({
                 </div>
                 <span className="text-xs text-ink-500">{formatDate(existing.date)}</span>
               </div>
-              <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-ink-700">
+              <p className="mt-3 whitespace-pre-line break-words text-sm leading-relaxed text-ink-700">
                 {existing.comment}
               </p>
             </div>
@@ -199,7 +199,7 @@ export default function ReviewModal({
                 type="button"
                 variant="destructive"
                 onClick={() => setMode('confirm-delete')}
-                className="h-10 rounded-xl"
+                className="h-10 w-full rounded-xl sm:w-auto"
               >
                 <Trash2 className="h-4 w-4" aria-hidden />
                 Delete
@@ -209,7 +209,7 @@ export default function ReviewModal({
                   type="button"
                   variant="outline"
                   onClick={() => onOpenChange(false)}
-                  className="h-10 rounded-xl"
+                  className="h-10 w-full rounded-xl sm:w-auto"
                 >
                   Close
                 </Button>
@@ -221,7 +221,7 @@ export default function ReviewModal({
                     setError(null)
                     setMode('edit')
                   }}
-                  className="h-10 rounded-xl bg-primary-700 text-white hover:bg-primary-900"
+                  className="h-10 w-full rounded-xl bg-primary-700 text-white hover:bg-primary-900 sm:w-auto"
                 >
                   <Pencil className="h-4 w-4" aria-hidden />
                   Edit review
@@ -244,7 +244,7 @@ export default function ReviewModal({
                 variant="outline"
                 disabled={submitting}
                 onClick={() => setMode('view')}
-                className="h-10 rounded-xl"
+                className="h-10 w-full rounded-xl sm:w-auto"
               >
                 Cancel
               </Button>
@@ -253,7 +253,7 @@ export default function ReviewModal({
                 variant="destructive"
                 disabled={submitting}
                 onClick={handleDelete}
-                className="h-10 rounded-xl bg-rose-600 text-white hover:bg-rose-700"
+                className="h-10 w-full rounded-xl bg-rose-600 text-white hover:bg-rose-700 sm:w-auto"
               >
                 {submitting && <Loader2Icon className="h-4 w-4 animate-spin" aria-hidden />}
                 {submitting ? 'Deleting...' : 'Delete review'}
@@ -278,7 +278,7 @@ export default function ReviewModal({
               <div
                 role="radiogroup"
                 aria-label="Star rating"
-                className="flex items-center gap-1.5"
+                className="grid grid-cols-5 gap-2 sm:flex sm:items-center sm:gap-2"
                 onMouseLeave={() => setHoverRating(0)}
               >
                 {[1, 2, 3, 4, 5].map((star) => {
@@ -297,7 +297,7 @@ export default function ReviewModal({
                         if (error) setError(null)
                       }}
                       className={cn(
-                        'flex h-11 w-11 items-center justify-center rounded-xl border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700',
+                        'flex h-11 w-full items-center justify-center rounded-xl border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700 sm:w-11',
                         active
                           ? 'border-secondary-300 bg-secondary-50 text-secondary-500'
                           : 'border-ink-200 bg-white text-ink-300 hover:border-secondary-200 hover:text-secondary-400',
@@ -355,14 +355,14 @@ export default function ReviewModal({
                 variant="outline"
                 disabled={submitting}
                 onClick={() => (mode === 'edit' ? setMode('view') : onOpenChange(false))}
-                className="h-10 rounded-xl"
+                className="h-10 w-full rounded-xl sm:w-auto"
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
                 disabled={submitting}
-                className="h-10 rounded-xl bg-primary-700 px-5 text-white hover:bg-primary-900"
+                className="h-10 w-full rounded-xl bg-primary-700 px-5 text-white hover:bg-primary-900 sm:w-auto"
               >
                 {submitting && <Loader2Icon className="h-4 w-4 animate-spin" aria-hidden />}
                 {submitting

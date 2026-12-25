@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
@@ -235,7 +235,7 @@ export default function MyReviewsPage() {
       />
 
       <Dialog open={Boolean(deleting)} onOpenChange={(open) => !deleteBusy && !open && setDeleting(null)}>
-        <DialogContent className="rounded-2xl border border-ink-100 bg-white p-6 sm:max-w-md">
+        <DialogContent className="rounded-2xl border border-ink-100 bg-white p-4 sm:max-w-md sm:p-6">
           <DialogHeader>
             <DialogTitle className="text-lg font-bold text-ink-900">Delete this review?</DialogTitle>
             <DialogDescription className="text-sm text-ink-500">

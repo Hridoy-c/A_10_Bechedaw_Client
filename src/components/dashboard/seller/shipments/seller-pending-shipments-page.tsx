@@ -564,7 +564,7 @@ export default function SellerPendingShipmentsPage() {
         open={Boolean(pendingAction)}
         onOpenChange={(open) => !submitting && !open && setPendingAction(null)}
       >
-        <DialogContent className="rounded-2xl border border-ink-100 bg-white p-6 sm:max-w-md">
+        <DialogContent className="rounded-2xl border border-ink-100 bg-white p-4 sm:max-w-md sm:p-6">
           <DialogHeader>
             <DialogTitle className="text-lg font-bold text-ink-900">
               {actionLabels.title}

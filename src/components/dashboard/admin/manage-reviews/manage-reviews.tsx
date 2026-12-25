@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
@@ -372,7 +372,7 @@ export default function ManageReviews() {
       )}
 
       <Dialog open={detailsOpen} onOpenChange={setDetailsOpen}>
-        <DialogContent className="rounded-2xl border border-ink-100 bg-white p-6 sm:max-w-lg">
+        <DialogContent className="rounded-2xl border border-ink-100 bg-white p-4 sm:max-w-lg sm:p-6">
           <DialogHeader>
             <DialogTitle className="text-lg font-bold text-ink-900">Review details</DialogTitle>
             <DialogDescription className="text-sm text-ink-500">Full feedback submitted by the buyer.</DialogDescription>
@@ -412,7 +412,7 @@ export default function ManageReviews() {
       </Dialog>
 
       <Dialog open={deleteOpen} onOpenChange={(open) => !deleteBusy && !open && setDeleteOpen(false)}>
-        <DialogContent className="rounded-2xl border border-ink-100 bg-white p-6 sm:max-w-md">
+        <DialogContent className="rounded-2xl border border-ink-100 bg-white p-4 sm:max-w-md sm:p-6">
           <DialogHeader>
             <DialogTitle className="text-lg font-bold text-ink-900">Delete this review?</DialogTitle>
             <DialogDescription className="text-sm text-ink-500">
