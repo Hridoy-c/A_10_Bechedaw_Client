@@ -1,7 +1,7 @@
 import { betterAuth } from "better-auth";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { jwt } from "better-auth/plugins";
-import { MongoClient } from "mongodb";
+import { MongoClient, type Db } from "mongodb";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { Resend } from "resend";
 
@@ -15,14 +15,52 @@ if (!mongoUri) {
   throw new Error("MONGODB_URI is not configured in environment variables.");
 }
 
+const DB_NAME = "Bechedaw";
+
 const globalForMongo = globalThis as typeof globalThis & {
   _mongo?: MongoClient;
 };
 
-const client = globalForMongo._mongo ?? new MongoClient(mongoUri);
-globalForMongo._mongo = client;
+function getMongoClient(): MongoClient {
+  if (globalForMongo._mongo) {
+    return globalForMongo._mongo;
+  }
 
-const db = client.db("Bechedaw");
+  const nextClient = new MongoClient(mongoUri!, {
+    serverSelectionTimeoutMS: 5_000,
+    maxPoolSize: 10,
+    minPoolSize: 0,
+    maxIdleTimeMS: 10_000,
+  });
+
+  const clearCachedClient = () => {
+    if (globalForMongo._mongo === nextClient) {
+      globalForMongo._mongo = undefined;
+    }
+  };
+
+  nextClient.on("topologyClosed", clearCachedClient);
+  nextClient.on("close", clearCachedClient);
+  globalForMongo._mongo = nextClient;
+
+  return nextClient;
+}
+
+const client: MongoClient = new Proxy({} as MongoClient, {
+  get(_target, property) {
+    const activeClient = getMongoClient();
+    const value = Reflect.get(activeClient, property, activeClient);
+    return typeof value === "function" ? value.bind(activeClient) : value;
+  },
+});
+
+const db: Db = new Proxy({} as Db, {
+  get(_target, property) {
+    const database = getMongoClient().db(DB_NAME);
+    const value = Reflect.get(database, property, database);
+    return typeof value === "function" ? value.bind(database) : value;
+  },
+});
 // --------------------------------------------------
 // Environment Variables
 // --------------------------------------------------
